@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IndicaTrack &mdash; Gesti&oacute;n de Indicadores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-950:#0A1B30;
+  --navy-900:#0F2645;
+  --navy-800:#15325A;
+  --navy-700:#1D3F70;
+  --accent:#2F6FED;
+  --accent-dark:#1E4FC4;
+  --teal:#0EA5A0;
+  --violet:#7C5CFC;
+  --bg:#F4F6FB;
+  --surface:#FFFFFF;
+  --border:#E4E9F1;
+  --ink-900:#0F1A2E;
+  --ink-700:#33425C;
+  --ink-600:#51607A;
+  --ink-400:#93A0B8;
+  --green:#158249;
+  --green-bg:#E7F8EF;
+  --green-line:#B9EAD0;
+  --amber:#B45309;
+  --amber-bg:#FFF3DE;
+  --amber-line:#F5D89A;
+  --red:#C31E2E;
+  --red-bg:#FCEAEB;
+  --red-line:#F3C1C6;
+  --slate-bg:#EEF1F6;
+  --slate-line:#D8DEEA;
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --shadow-sm:0 1px 2px rgba(15,26,46,.06);
+  --shadow-md:0 6px 20px rgba(15,26,46,.08);
+  --shadow-lg:0 20px 50px rgba(15,26,46,.18);
+  --sidebar-w:272px;
+  --header-h:64px;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--bg);
+  color:var(--ink-900);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:'Sora',sans-serif;margin:0;color:var(--ink-900);}
+p{margin:0;}
+button{font-family:inherit;cursor:pointer;}
+a{color:inherit;text-decoration:none;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#C7D0E0;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:#AEB9CF;}
+
+/* ===== APP SHELL ===== */
+#app{display:flex;min-height:100vh;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  width:var(--sidebar-w);
+  min-width:var(--sidebar-w);
+  background:linear-gradient(180deg,var(--navy-950) 0%,var(--navy-900) 100%);
+  color:#DCE6F7;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  position:sticky;
+  top:0;
+}
+.sidebar-brand{
+  display:flex;align-items:center;gap:11px;
+  padding:20px 20px 18px 22px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.brand-mark{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--teal));
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+  box-shadow:0 4px 14px rgba(47,111,237,.4);
+}
+.brand-mark svg{width:20px;height:20px;}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;}
+.brand-text strong{font-family:'Sora',sans-serif;font-size:16.5px;font-weight:700;color:#fff;letter-spacing:.2px;}
+.brand-text span{font-size:11px;color:#8CA3C7;letter-spacing:.4px;text-transform:uppercase;}
+
+.sidebar-nav{flex:1;overflow-y:auto;padding:14px 12px 18px;}
+.nav-single{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:9px;color:#C7D5EC;
+  font-size:13.5px;font-weight:500;margin-bottom:3px;
+  transition:.15s;position:relative;
+}
+.nav-single svg{width:17px;height:17px;flex:none;opacity:.85;}
+.nav-single:hover{background:rgba(255,255,255,.06);color:#fff;}
+.nav-single.active{background:rgba(47,111,237,.22);color:#fff;}
+.nav-single.active svg{opacity:1;}
+.nav-single.active::before{
+  content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;
+  background:var(--accent);border-radius:0 3px 3px 0;
+}
+.nav-group{margin-top:6px;}
+.nav-group-title{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;border-radius:9px;cursor:pointer;
+  color:#94A8CB;font-size:11.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;
+  transition:.15s;
+}
+.nav-group-title:hover{color:#fff;}
+.nav-group-title .chev{width:13px;height:13px;transition:transform .18s;opacity:.7;}
+.nav-group.open .chev{transform:rotate(90deg);}
+.nav-group-items{max-height:0;overflow:hidden;transition:max-height .2s ease;}
+.nav-group.open .nav-group-items{max-height:400px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8.5px 12px 8.5px 34px;border-radius:8px;
+  color:#B7C6E2;font-size:13.3px;font-weight:500;
+  position:relative;transition:.15s;
+}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+.nav-item.active{background:rgba(47,111,237,.22);color:#fff;}
+.nav-item.active::before{
+  content:"";position:absolute;left:-12px;top:6px;bottom:6px;width:3px;
+  background:var(--accent);border-radius:0 3px 3px 0;
+}
+.nav-item .dot{width:5px;height:5px;border-radius:50%;background:#5A6E93;flex:none;}
+.nav-item.active .dot{background:var(--accent);}
+
+.sidebar-foot{
+  padding:14px 20px 18px;border-top:1px solid rgba(255,255,255,.08);
+  font-size:11px;color:#6E82A8;
+}
+.sidebar-foot b{color:#9FB2D4;}
+
+/* ===== MAIN ===== */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{
+  height:var(--header-h);min-height:var(--header-h);
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;position:sticky;top:0;z-index:40;
+}
+.topbar-left{display:flex;align-items:center;gap:14px;min-width:0;}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-600);}
+.breadcrumb b{color:var(--ink-900);font-weight:600;}
+.breadcrumb svg{width:13px;height:13px;opacity:.5;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.search-box{
+  display:flex;align-items:center;gap:8px;background:var(--bg);
+  border:1px solid var(--border);border-radius:9px;padding:8px 12px;
+  width:260px;transition:.15s;
+}
+.search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.12);}
+.search-box svg{width:15px;height:15px;color:var(--ink-400);flex:none;}
+.search-box input{border:none;background:transparent;outline:none;font-size:13px;width:100%;color:var(--ink-900);}
+.icon-btn{
+  width:38px;height:38px;border-radius:9px;border:1px solid var(--border);background:var(--surface);
+  display:flex;align-items:center;justify-content:center;position:relative;color:var(--ink-600);transition:.15s;
+}
+.icon-btn:hover{background:var(--bg);color:var(--ink-900);}
+.icon-btn svg{width:17px;height:17px;}
+.badge-dot{
+  position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;
+  background:var(--red);border:2px solid var(--surface);
+}
+.user-chip{
+  display:flex;align-items:center;gap:9px;padding:5px 10px 5px 5px;border-radius:11px;
+  border:1px solid var(--border);background:var(--surface);transition:.15s;
+}
+.user-chip:hover{background:var(--bg);}
+.avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--violet));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-weight:700;font-size:12px;flex:none;
+}
+.user-chip-text{display:flex;flex-direction:column;line-height:1.2;text-align:left;}
+.user-chip-text b{font-size:12.5px;font-weight:600;color:var(--ink-900);}
+.user-chip-text span{font-size:10.8px;color:var(--ink-400);}
+.user-chip svg{width:13px;height:13px;color:var(--ink-400);}
+
+.content{flex:1;padding:24px 28px 60px;max-width:1520px;width:100%;margin:0 auto;}
+.view{display:none;}
+.view.active{display:block;animation:fadein .18s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-.2px;}
+.page-sub{font-size:13px;color:var(--ink-600);margin-top:4px;}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ===== BUTTONS ===== */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 15px;border-radius:9px;font-size:13.2px;font-weight:600;
+  border:1px solid transparent;transition:.15s;white-space:nowrap;
+}
+.btn svg{width:15px;height:15px;}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(47,111,237,.28);}
+.btn-primary:hover{background:var(--accent-dark);}
+.btn-outline{background:var(--surface);border-color:var(--border);color:var(--ink-700);}
+.btn-outline:hover{background:var(--bg);border-color:#C6D0E4;}
+.btn-ghost{background:transparent;color:var(--ink-600);}
+.btn-ghost:hover{background:var(--bg);color:var(--ink-900);}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-danger:hover{background:#A5182A;}
+.btn-sm{padding:6px 11px;font-size:12.3px;border-radius:7px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn-icon{width:34px;height:34px;padding:0;justify-content:center;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink-600);}
+.btn-icon:hover{background:var(--bg);color:var(--ink-900);}
+
+/* ===== KPI CARDS ===== */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.kpi-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:17px 18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+}
+.kpi-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kpi-c,var(--accent));}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.kpi-label{font-size:12px;color:var(--ink-600);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.kpi-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--kpi-bg,#EAF1FF);color:var(--kpi-c,var(--accent));}
+.kpi-icon svg{width:16px;height:16px;}
+.kpi-value{font-family:'Sora',sans-serif;font-size:28px;font-weight:800;letter-spacing:-.5px;}
+.kpi-trend{display:flex;align-items:center;gap:5px;font-size:12px;margin-top:6px;color:var(--ink-400);}
+.kpi-trend.up{color:var(--green);}
+.kpi-trend.down{color:var(--red);}
+
+/* ===== CARD / PANEL ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 19px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap;}
+.card-head h3{font-size:15px;font-weight:700;}
+.card-head .sub{font-size:12px;color:var(--ink-400);font-weight:500;margin-top:2px;}
+.card-body{padding:18px 19px;}
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;}
+
+/* ===== BARS / PROGRESS ===== */
+.bar-row{display:flex;align-items:center;gap:10px;padding:9px 0;}
+.bar-row .lbl{width:120px;font-size:12.5px;color:var(--ink-700);font-weight:600;flex:none;}
+.bar-track{flex:1;height:9px;background:var(--slate-bg);border-radius:20px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:20px;background:var(--accent);transition:width .5s ease;}
+.bar-val{width:44px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;flex:none;}
+
+.hbar-row{display:grid;grid-template-columns:130px 1fr 46px;align-items:center;gap:10px;margin-bottom:11px;}
+.hbar-row .name{font-size:12.6px;color:var(--ink-700);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hbar-track{height:16px;background:var(--slate-bg);border-radius:5px;overflow:hidden;}
+.hbar-fill{height:100%;border-radius:5px;}
+.hbar-num{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--ink-700);}
+
+/* mini bar chart (vertical) */
+.vchart{display:flex;align-items:flex-end;gap:9px;height:150px;padding-top:10px;}
+.vchart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.vchart .stick{width:100%;max-width:30px;border-radius:5px 5px 0 0;background:var(--accent);transition:height .5s ease;position:relative;}
+.vchart .stick:hover::after{
+  content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:var(--navy-950);color:#fff;font-size:10.5px;padding:4px 7px;border-radius:5px;white-space:nowrap;
+}
+.vchart .xlbl{font-size:10.5px;color:var(--ink-400);font-weight:600;}
+
+/* donut */
+.donut-wrap{display:flex;align-items:center;gap:18px;}
+.donut{width:118px;height:118px;border-radius:50%;flex:none;
+  background:conic-gradient(var(--green) 0 var(--d1,60%),var(--amber) var(--d1,60%) var(--d2,80%),var(--red) var(--d2,80%) 100%);
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.donut::after{content:"";position:absolute;width:74px;height:74px;background:var(--surface);border-radius:50%;}
+.donut-center{position:relative;z-index:1;text-align:center;}
+.donut-center b{font-family:'Sora',sans-serif;font-size:19px;font-weight:800;display:block;}
+.donut-center span{font-size:10px;color:var(--ink-400);}
+.legend{display:flex;flex-direction:column;gap:9px;}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-700);font-weight:500;}
+.legend-dot{width:9px;height:9px;border-radius:3px;flex:none;}
+
+/* ===== TABLE ===== */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-400);
+  font-weight:700;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap;background:#FAFBFD;
+}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--ink-700);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#FAFBFE;}
+tbody tr.critical{background:var(--red-bg);}
+tbody tr.critical:hover{background:#FBDEE0;}
+td.strong{font-weight:600;color:var(--ink-900);}
+td .code{font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--slate-bg);padding:2px 7px;border-radius:5px;color:var(--ink-700);}
+
+/* ===== BADGES / STATES ===== */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;
+  font-size:11.4px;font-weight:700;letter-spacing:.1px;white-space:nowrap;
+}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.badge.green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-line);}
+.badge.amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line);}
+.badge.red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-line);}
+.badge.slate{background:var(--slate-bg);color:var(--ink-600);border:1px solid var(--slate-line);}
+.badge.blue{background:#EAF1FF;color:var(--accent-dark);border:1px solid #C9DAFB;}
+
+.semaforo{display:inline-flex;align-items:center;gap:6px;}
+.semaforo .luz{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06);}
+.luz.green{background:var(--green);box-shadow:0 0 0 3px var(--green-bg);}
+.luz.amber{background:var(--amber);box-shadow:0 0 0 3px var(--amber-bg);}
+.luz.red{background:var(--red);box-shadow:0 0 0 3px var(--red-bg);}
+
+/* ===== FILTER BAR ===== */
+.filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.select-field, .input-field{
+  border:1px solid var(--border);background:var(--surface);border-radius:8px;
+  padding:8.5px 12px;font-size:12.8px;color:var(--ink-700);outline:none;font-family:inherit;transition:.15s;
+}
+.select-field:focus,.input-field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.1);}
+.chip-filter{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;
+  border:1px solid var(--border);background:var(--surface);font-size:12.4px;font-weight:600;color:var(--ink-600);transition:.15s;
+}
+.chip-filter:hover{background:var(--bg);}
+.chip-filter.active{background:var(--navy-900);border-color:var(--navy-900);color:#fff;}
+
+/* ===== FORMS ===== */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 16px;}
+.form-grid.cols-3{grid-template-columns:repeat(3,1fr);}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field.full{grid-column:1/-1;}
+.field label{font-size:12.3px;font-weight:600;color:var(--ink-700);}
+.field label .req{color:var(--red);}
+.field .hint{font-size:11px;color:var(--ink-400);}
+.field input,.field select,.field textarea{
+  border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;
+  font-family:inherit;outline:none;background:var(--surface);color:var(--ink-900);transition:.15s;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.1);}
+.field textarea{resize:vertical;min-height:70px;}
+.field-static{
+  border:1px dashed var(--border);border-radius:8px;padding:9px 11px;font-size:13px;background:var(--bg);color:var(--ink-600);
+}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);padding:0 4px;overflow-x:auto;}
+.tab-btn{
+  padding:12px 16px;font-size:13px;font-weight:600;color:var(--ink-400);border-bottom:2px solid transparent;
+  white-space:nowrap;transition:.15s;
+}
+.tab-btn:hover{color:var(--ink-700);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-panel{display:none;padding:19px;}
+.tab-panel.active{display:block;}
+
+/* ===== MODAL ===== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(10,20,40,.5);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;z-index:200;padding:24px;
+}
+.modal-overlay.open{display:flex;animation:fadein .15s ease;}
+.modal{
+  background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);
+  width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;
+}
+.modal.wide{max-width:840px;}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);gap:12px;}
+.modal-head h3{font-size:16px;font-weight:700;}
+.modal-head .sub{font-size:12px;color:var(--ink-400);margin-top:3px;}
+.modal-close{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink-400);flex:none;}
+.modal-close:hover{background:var(--bg);color:var(--ink-900);}
+.modal-close svg{width:15px;height:15px;}
+.modal-body{padding:20px 22px;overflow-y:auto;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--border);background:#FAFBFD;}
+
+/* side panel (notifications / profile) */
+.side-panel{
+  position:fixed;top:0;right:0;bottom:0;width:380px;background:var(--surface);
+  box-shadow:-8px 0 30px rgba(15,26,46,.18);transform:translateX(100%);transition:transform .22s ease;z-index:210;
+  display:flex;flex-direction:column;
+}
+.side-panel.open{transform:translateX(0);}
+.side-panel-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.side-panel-body{flex:1;overflow-y:auto;padding:8px 0;}
+.notif-item{display:flex;gap:11px;padding:13px 20px;border-bottom:1px solid var(--border);}
+.notif-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;}
+.notif-ico svg{width:15px;height:15px;}
+.notif-text{font-size:12.8px;color:var(--ink-700);line-height:1.4;}
+.notif-time{font-size:11px;color:var(--ink-400);margin-top:3px;}
+
+.dropdown{position:relative;}
+.dropdown-menu{
+  position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border);
+  border-radius:11px;box-shadow:var(--shadow-md);min-width:200px;padding:6px;display:none;z-index:100;
+}
+.dropdown-menu.open{display:block;animation:fadein .12s ease;}
+.dropdown-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink-700);}
+.dropdown-item:hover{background:var(--bg);}
+.dropdown-item svg{width:15px;height:15px;color:var(--ink-400);}
+.dropdown-item.danger{color:var(--red);}
+.dropdown-divider{height:1px;background:var(--border);margin:6px 2px;}
+
+/* toast */
+#toast-stack{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:10px;z-index:400;}
+.toast{
+  display:flex;align-items:center;gap:10px;background:var(--navy-950);color:#fff;padding:12px 16px;border-radius:10px;
+  box-shadow:var(--shadow-lg);font-size:13px;font-weight:500;min-width:260px;animation:toastin .2s ease;
+}
+.toast svg{width:17px;height:17px;flex:none;}
+.toast.success svg{color:#4ADE80;}
+.toast.error svg{color:#F87171;}
+.toast.info svg{color:#7CA9FF;}
+@keyframes toastin{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* empty state */
+.empty-state{text-align:center;padding:50px 20px;color:var(--ink-400);}
+.empty-state svg{width:44px;height:44px;margin-bottom:12px;opacity:.5;}
+.empty-state p{font-size:13.5px;font-weight:500;}
+
+/* misc */
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.helper-note{
+  display:flex;gap:10px;background:#EFF5FF;border:1px solid #D3E3FF;border-radius:10px;padding:13px 15px;font-size:12.6px;color:var(--navy-800);
+}
+.helper-note svg{width:17px;height:17px;color:var(--accent);flex:none;margin-top:1px;}
+.tag-list{display:flex;gap:6px;flex-wrap:wrap;}
+.tooltip-wrap{position:relative;display:inline-flex;}
+.tooltip-wrap .ttip{
+  position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:var(--navy-950);color:#fff;
+  font-size:11px;padding:6px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:50;
+}
+.tooltip-wrap:hover .ttip{display:block;}
+.info-icon{width:14px;height:14px;color:var(--ink-400);cursor:help;}
+.step-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.step-pill{
+  display:flex;align-items:center;gap:8px;padding:10px 15px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);font-size:12.6px;font-weight:600;color:var(--ink-600);
+}
+.step-pill .num{width:20px;height:20px;border-radius:50%;background:var(--slate-bg);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-600);}
+.step-pill.done{border-color:var(--green-line);background:var(--green-bg);color:var(--green);}
+.step-pill.done .num{background:var(--green);color:#fff;}
+.step-pill.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.12);color:var(--accent-dark);}
+.step-pill.active .num{background:var(--accent);color:#fff;}
+.step-arrow{color:var(--ink-400);width:15px;height:15px;flex:none;}
+.arch-flow{display:flex;flex-direction:column;align-items:center;gap:0;}
+.arch-node{
+  width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px 18px;text-align:center;font-weight:700;font-size:13px;color:var(--ink-900);box-shadow:var(--shadow-sm);
+}
+.arch-node span{display:block;font-weight:500;font-size:11.5px;color:var(--ink-400);margin-top:3px;}
+.arch-arrow{color:var(--ink-400);padding:5px 0;}
+.arch-arrow svg{width:16px;height:16px;}
+.pbi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.pbi-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-sm);}
+.pbi-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--teal),#0C7C77);display:flex;align-items:center;justify-content:center;}
+.pbi-icon svg{width:19px;height:19px;color:#fff;}
+.progress-mini{height:6px;border-radius:6px;background:var(--slate-bg);overflow:hidden;}
+.progress-mini > div{height:100%;border-radius:6px;}
+.checkbox-row{display:flex;align-items:center;gap:9px;padding:9px 0;font-size:13px;color:var(--ink-700);}
+.checkbox-row input{width:16px;height:16px;accent-color:var(--accent);}
+.file-drop{
+  border:1.5px dashed var(--border);border-radius:12px;padding:22px;text-align:center;color:var(--ink-400);
+  font-size:12.8px;background:#FAFBFD;transition:.15s;cursor:pointer;
+}
+.file-drop:hover{border-color:var(--accent);background:#F3F7FF;}
+.file-drop svg{width:26px;height:26px;margin-bottom:8px;color:var(--ink-400);}
+.file-chip{
+  display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);
+  border-radius:9px;padding:8px 12px;font-size:12.6px;font-weight:600;color:var(--ink-700);
+}
+.file-chip svg{width:15px;height:15px;color:var(--accent);}
+.kbd{font-family:'IBM Plex Mono',monospace;background:var(--slate-bg);border:1px solid var(--slate-line);border-radius:5px;padding:1px 6px;font-size:11px;}
+
+@media (max-width:1200px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .grid-2,.dash-grid{grid-template-columns:1fr;}
+  .grid-3,.pbi-grid,.form-grid.cols-3{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:760px){
+  .sidebar{position:fixed;left:0;bottom:0;top:0;z-index:300;transform:translateX(-100%);transition:transform .2s;}
+  .sidebar.open{transform:translateX(0);}
+  .search-box{display:none;}
+  .kpi-grid,.grid-3,.pbi-grid,.form-grid,.form-grid.cols-3{grid-template-columns:1fr;}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V10M11 19V5M18 19V13" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="brand-text"><strong>IndicaTrack</strong><span>Gestión de Indicadores</span></div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-group open" data-group="indicadores">
+        <div class="nav-group-title" onclick="Nav.toggleGroup('indicadores')">
+          <span>Indicadores</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+        <div class="nav-group-items">
+          <div class="nav-item" data-nav="indicadores" onclick="Nav.go('indicadores')"><span class="dot"></span>Indicadores</div>
+          <div class="nav-item" data-nav="fichas" onclick="Nav.go('fichas')"><span class="dot"></span>Fichas técnicas</div>
+          <div class="nav-item" data-nav="mis-indicadores" onclick="Nav.go('mis-indicadores')"><span class="dot"></span>Mis indicadores</div>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="seguimiento">
+        <div class="nav-group-title" onclick="Nav.toggleGroup('seguimiento')">
+          <span>Seguimiento</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+        <div class="nav-group-items">
+          <div class="nav-item" data-nav="cargue" onclick="Nav.go('cargue')"><span class="dot"></span>Estado de cargue</div>
+          <div class="nav-item" data-nav="alertas" onclick="Nav.go('alertas')"><span class="dot"></span>Alertas</div>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="organizacion">
+        <div class="nav-group-title" onclick="Nav.toggleGroup('organizacion')">
+          <span>Organización</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+        <div class="nav-group-items">
+          <div class="nav-item" data-nav="areas" onclick="Nav.go('areas')"><span class="dot"></span>Áreas</div>
+          <div class="nav-item" data-nav="procesos" onclick="Nav.go('procesos')"><span class="dot"></span>Procesos</div>
+          <div class="nav-item" data-nav="grupos" onclick="Nav.go('grupos')"><span class="dot"></span>Grupos de indicadores</div>
+          <div class="nav-item" data-nav="objetivos" onclick="Nav.go('objetivos')"><span class="dot"></span>Objetivos</div>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="administracion">
+        <div class="nav-group-title" onclick="Nav.toggleGroup('administracion')">
+          <span>Administración</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+        <div class="nav-group-items">
+          <div class="nav-item" data-nav="usuarios" onclick="Nav.go('usuarios')"><span class="dot"></span>Usuarios</div>
+          <div class="nav-item" data-nav="roles" onclick="Nav.go('roles')"><span class="dot"></span>Roles</div>
+          <div class="nav-item" data-nav="permisos" onclick="Nav.go('permisos')"><span class="dot"></span>Permisos</div>
+        </div>
+      </div>
+
+      <div class="nav-single" data-nav="powerbi" onclick="Nav.go('powerbi')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V10M11 19V5M18 19V13"/></svg>
+        <span>Análisis de Resultados&ndash;Power BI</span>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      Vigencia activa: <b>2026</b> &middot; Período: <b>Julio</b><br>
+      IndicaTrack v1.0 &mdash; Prototipo visual
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" style="display:none" id="burgerBtn" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="breadcrumb" id="breadcrumb"><b>Indicadores</b></div>
+      </div>
+      <div class="topbar-right">
+        <div class="dropdown">
+          <button class="icon-btn" onclick="Panels.toggleNotif()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0m6 0H9"/></svg>
+            <span class="badge-dot"></span>
+          </button>
+        </div>
+        <div class="dropdown">
+          <div class="user-chip" onclick="Panels.toggleUserMenu(event)">
+            <div class="avatar">LG</div>
+            <div class="user-chip-text"><b>Laura Gómez</b><span>Líder de Planeación</span></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="dropdown-menu" id="userMenu">
+            <div class="dropdown-item" onclick="Panels.closeUserMenu();Nav.go('perfil')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Mi perfil
+            </div>
+            <div class="dropdown-item" onclick="Panels.closeUserMenu();Nav.go('mis-indicadores')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Mis indicadores
+            </div>
+            <div class="dropdown-item" onclick="Panels.closeUserMenu();Panels.toggleNotif()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0m6 0H9"/></svg>Notificaciones
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item danger" onclick="Panels.closeUserMenu();Toast.show('info','Sesión finalizada (simulado)')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+<!-- ============================================================ -->
+<!-- INDICADORES -->
+<!-- ============================================================ -->
+<section class="view active" id="view-indicadores" data-view="indicadores">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Indicadores</div>
+      <div class="page-sub">Catálogo general de indicadores de gestión de la organización</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-outline" onclick="Toast.show('info','Exportando listado a Excel (simulado)')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Exportar</button>
+      <button class="btn btn-primary" onclick="Modals.openFicha(null)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nuevo indicador</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body" style="padding-bottom:12px;">
+      <div class="filter-bar">
+        <div class="search-box" style="width:230px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="indSearch" placeholder="Buscar por nombre o código&hellip;" oninput="Indicadores.render()">
+        </div>
+        <select class="select-field" id="indFilterArea" onchange="Indicadores.render()"><option value="">Todas las áreas</option></select>
+        <select class="select-field" id="indFilterProceso" onchange="Indicadores.render()"><option value="">Todos los procesos</option></select>
+        <select class="select-field" id="indFilterResponsable" onchange="Indicadores.render()"><option value="">Todos los responsables</option></select>
+        <select class="select-field" id="indFilterPeriodicidad" onchange="Indicadores.render()"><option value="">Toda periodicidad</option></select>
+        <select class="select-field" id="indFilterEstado" onchange="Indicadores.render()">
+          <option value="">Todos los estados</option>
+          <option>Activo</option><option>Inactivo</option><option>Pendiente</option><option>Reportado</option><option>Vencido</option><option>En revisión</option>
+        </select>
+        <select class="select-field" id="indFilterVigencia" onchange="Indicadores.render()"><option value="2026">Vigencia 2026</option><option value="2025">Vigencia 2025</option></select>
+        <button class="btn btn-ghost btn-sm" onclick="Indicadores.clearFilters()">Limpiar filtros</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Código</th><th>Nombre</th><th>Área</th><th>Proceso</th><th>Responsable</th><th>Periodicidad</th>
+          <th>Meta</th><th>Último resultado</th><th>Estado</th><th style="text-align:right;">Acciones</th>
+        </tr></thead>
+        <tbody id="indTableBody"></tbody>
+      </table>
+    </div>
+    <div class="card-body" style="border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <span class="sub" id="indResultCount" style="font-size:12px;color:var(--ink-400);"></span>
+      <span class="sub" style="font-size:12px;color:var(--ink-400);">La información consolidada alimentará los tableros de <b>Power BI</b>.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- FICHAS TÉCNICAS -->
+<!-- ============================================================ -->
+<section class="view" id="view-fichas" data-view="fichas">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Fichas técnicas</div>
+      <div class="page-sub">Selecciona un indicador para administrar su ficha técnica completa</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding-bottom:12px;">
+      <div class="filter-bar">
+        <div class="search-box" style="width:280px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="fichaSearch" placeholder="Buscar indicador&hellip;" oninput="Fichas.renderList()">
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Código</th><th>Nombre</th><th>Área</th><th>Grupo</th><th>Estado</th><th style="text-align:right;">Ficha técnica</th></tr></thead>
+        <tbody id="fichaListBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- MIS INDICADORES -->
+<!-- ============================================================ -->
+<section class="view" id="view-mis-indicadores" data-view="mis-indicadores">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Mis indicadores</div>
+      <div class="page-sub">Indicadores asignados a <b>Laura Gómez</b> &middot; Líder de Planeación</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="misKpis" style="grid-template-columns:repeat(4,1fr);"></div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Indicador</th><th>Área</th><th>Periodicidad</th><th>Período a reportar</th><th>Fecha límite</th>
+          <th>Estado</th><th>Resultado anterior</th><th style="text-align:right;">Acción</th>
+        </tr></thead>
+        <tbody id="misIndicadoresBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- REGISTRO DE RESULTADOS (vista) -->
+<!-- ============================================================ -->
+<section class="view" id="view-registro" data-view="registro">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Registro de resultados</div>
+      <div class="page-sub">Selecciona el indicador y el período que deseas reportar</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="form-grid cols-3">
+        <div class="field">
+          <label>Indicador <span class="req">*</span></label>
+          <select id="regSelectIndicador" onchange="Registro.onSelectIndicador()">
+            <option value="">Selecciona un indicador&hellip;</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Período</label>
+          <select id="regSelectPeriodo">
+            <option>Julio 2026</option><option>Junio 2026</option><option>Mayo 2026</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Vigencia</label>
+          <select id="regSelectVigencia"><option>2026</option><option>2025</option></select>
+        </div>
+      </div>
+      <div id="regInfoBox" style="margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;" id="regFormCard" hidden>
+    <div class="card-head"><h3>Formulario de registro</h3><span class="sub" id="regFormSub"></span></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field"><label>Numerador</label><input type="number" id="regNumerador" oninput="Registro.calcular()" placeholder="Ej. 92"></div>
+        <div class="field"><label>Denominador</label><input type="number" id="regDenominador" oninput="Registro.calcular()" placeholder="Ej. 100"></div>
+        <div class="field full">
+          <label>Resultado calculado</label>
+          <div class="field-static" style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="mono" id="regResultado" style="font-size:16px;font-weight:700;color:var(--ink-900);">&mdash;</span>
+            <span id="regSemaforo"></span>
+          </div>
+        </div>
+        <div class="field full"><label>Observaciones</label><textarea id="regObservaciones" placeholder="Describe brevemente el resultado obtenido&hellip;"></textarea></div>
+        <div class="field full"><label>Justificación</label><textarea id="regJustificacion" placeholder="Justifica desviaciones frente a la meta, si aplica&hellip;"></textarea></div>
+        <div class="field full">
+          <label>Soporte o evidencia</label>
+          <div class="file-drop" onclick="Registro.simularArchivo()" id="regFileDrop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14"/></svg>
+            <div>Haz clic para seleccionar un archivo de soporte (PDF, XLSX, imagen)</div>
+          </div>
+          <div id="regFileChip"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot" style="border-top:1px solid var(--border);">
+      <button class="btn btn-ghost" onclick="Registro.cancelar()">Cancelar</button>
+      <button class="btn btn-outline" onclick="Registro.guardarBorrador()">Guardar borrador</button>
+      <button class="btn btn-primary" onclick="Registro.enviar()">Enviar resultado</button>
+    </div>
+  </div>
+</section>
+<!-- ============================================================ -->
+<!-- ESTADO DE CARGUE -->
+<!-- ============================================================ -->
+<section class="view" id="view-cargue" data-view="cargue">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Estado de cargue</div>
+      <div class="page-sub">Avance de reporte de indicadores por área &middot; Julio 2026</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-outline" onclick="Toast.show('info','Se enviará un recordatorio a los responsables con cargue pendiente')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0m6 0H9"/></svg>Recordar a pendientes</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Área</th><th>Total indicadores</th><th>Reportados</th><th>Pendientes</th><th>Vencidos</th><th style="width:220px;">% de cargue</th><th>Estado</th></tr></thead>
+        <tbody id="cargueTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- ALERTAS -->
+<!-- ============================================================ -->
+<section class="view" id="view-alertas" data-view="alertas">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Alertas</div>
+      <div class="page-sub">Reglas de notificación automática a responsables de indicadores</div>
+    </div>
+  </div>
+
+  <div class="helper-note" style="margin-bottom:16px;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
+    <span>Estas alertas serán gestionadas posteriormente mediante <b>Power Automate</b>, enviando notificaciones por Microsoft Teams y correo electrónico a los responsables de cada indicador. Este módulo únicamente presenta la visualización de las reglas y el histórico simulado.</span>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div class="kpi-icon" style="--kpi-c:var(--amber);--kpi-bg:var(--amber-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg></div>
+          <b>Preventiva &mdash; 3 días antes</b>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-600);">Notifica al responsable que el indicador está próximo a vencer y debe registrarse.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div class="kpi-icon" style="--kpi-c:var(--accent);--kpi-bg:#EAF1FF;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg></div>
+          <b>Vencimiento hoy</b>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-600);">Recuerda al responsable que debe realizar el registro en la fecha límite.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div class="kpi-icon" style="--kpi-c:var(--red);--kpi-bg:var(--red-bg);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9L2.5 17a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
+          <b>Indicador vencido</b>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-600);">Indica que el indicador se encuentra vencido y continúa sin ser reportado.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipo de alerta</th><th>Indicador</th><th>Responsable</th><th>Canal</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody id="alertasTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- ============================================================ -->
+<!-- ÁREAS -->
+<!-- ============================================================ -->
+<section class="view" id="view-areas" data-view="areas">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Áreas</div>
+      <div class="page-sub">Administración de áreas organizacionales</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="Modals.openArea()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nueva área</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nombre</th><th>Código</th><th>Responsable</th><th>Cantidad de indicadores</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
+        <tbody id="areasTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PROCESOS -->
+<!-- ============================================================ -->
+<section class="view" id="view-procesos" data-view="procesos">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Procesos</div>
+      <div class="page-sub">Procesos organizacionales relacionados con cada área</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="Toast.show('success','Proceso creado correctamente (simulado)')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nuevo proceso</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Proceso</th><th>Área</th><th>Cantidad de indicadores</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
+        <tbody id="procesosTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- GRUPOS DE INDICADORES -->
+<!-- ============================================================ -->
+<section class="view" id="view-grupos" data-view="grupos">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Grupos de indicadores</div>
+      <div class="page-sub">Agrupaciones temáticas para organizar el catálogo de indicadores</div>
+    </div>
+  </div>
+  <div class="grid-3" id="gruposGrid"></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- OBJETIVOS -->
+<!-- ============================================================ -->
+<section class="view" id="view-objetivos" data-view="objetivos">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Objetivos</div>
+      <div class="page-sub">Objetivos estratégicos corporativos y su relación con los indicadores</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="Toast.show('success','Objetivo creado correctamente (simulado)')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nuevo objetivo</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Objetivo</th><th>Área</th><th>Cantidad de indicadores relacionados</th><th style="width:220px;">Nivel de cumplimiento</th></tr></thead>
+        <tbody id="objetivosTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- ============================================================ -->
+<!-- USUARIOS -->
+<!-- ============================================================ -->
+<section class="view" id="view-usuarios" data-view="usuarios">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Usuarios</div>
+      <div class="page-sub">Administración de usuarios del sistema</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="Toast.show('success','Usuario creado correctamente (simulado)')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nuevo usuario</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nombre</th><th>Correo</th><th>Área</th><th>Rol</th><th>Indicadores asignados</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
+        <tbody id="usuariosTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- ROLES -->
+<!-- ============================================================ -->
+<section class="view" id="view-roles" data-view="roles">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Roles</div>
+      <div class="page-sub">Roles del sistema disponibles para la asignación de usuarios</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-outline" onclick="Nav.go('permisos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Ver matriz de permisos</button>
+      <button class="btn btn-primary" onclick="Toast.show('success','Rol creado correctamente (simulado)')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nuevo rol</button>
+    </div>
+  </div>
+  <div class="grid-3" id="rolesGrid"></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PERMISOS -->
+<!-- ============================================================ -->
+<section class="view" id="view-permisos" data-view="permisos">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Permisos</div>
+      <div class="page-sub">Matriz independiente de permisos y accesos del sistema por rol</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-head"><h3>Matriz de permisos por acción</h3><span class="sub">Acciones habilitadas para cada rol sobre el sistema</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rol</th><th>Crear</th><th>Modificar</th><th>Consultar</th><th>Registrar</th><th>Aprobar</th><th>Administrar</th></tr></thead>
+        <tbody id="permisosAccionBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Matriz de acceso por módulo</h3><span class="sub">Módulos del sistema visibles/habilitados para cada rol</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="permisosModuloHead"><th>Rol</th></tr></thead>
+        <tbody id="permisosModuloBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- ============================================================ -->
+<!-- ANÁLISIS DE RESULTADOS - POWER BI -->
+<!-- ============================================================ -->
+<section class="view" id="view-powerbi" data-view="powerbi">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Análisis de Resultados&ndash;Power BI</div>
+      <div class="page-sub">Tableros analíticos construidos a partir de la información consolidada de indicadores, agrupados por área</div>
+    </div>
+  </div>
+
+  <div class="helper-note" style="margin-bottom:18px;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
+    <span>Los tableros analíticos serán construidos y consumidos mediante <b>Microsoft Power BI</b> a partir del Data Warehouse corporativo de indicadores.</span>
+  </div>
+
+  <div id="pbiGroups"></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PERFIL -->
+<!-- ============================================================ -->
+<section class="view" id="view-perfil" data-view="perfil">
+  <div class="page-head">
+    <div>
+      <div class="page-title">Mi perfil</div>
+      <div class="page-sub">Información del usuario en sesión</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-body" style="display:flex;gap:16px;align-items:center;">
+        <div class="avatar" style="width:60px;height:60px;font-size:20px;">LG</div>
+        <div>
+          <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:17px;">Laura Gómez</div>
+          <div style="color:var(--ink-600);font-size:13px;margin-top:2px;">Líder de Planeación &middot; Área de Planeación</div>
+          <div style="margin-top:8px;" class="badge blue">Rol: Líder de área</div>
+        </div>
+      </div>
+      <div class="divider" style="margin:0;"></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field"><label>Correo</label><div class="field-static">laura.gomez@infi-caldas.gov.co</div></div>
+          <div class="field"><label>Área</label><div class="field-static">Planeación</div></div>
+          <div class="field"><label>Cargo</label><div class="field-static">Líder de Planeación</div></div>
+          <div class="field"><label>Rol del sistema</label><div class="field-static">Líder de área</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Resumen de indicadores asignados</h3></div>
+      <div class="card-body" id="perfilResumen"></div>
+    </div>
+  </div>
+</section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== Notifications side panel ===== -->
+<div class="modal-overlay" id="notifOverlay" onclick="if(event.target===this)Panels.closeNotif()">
+  <div class="side-panel" id="notifPanel" style="position:fixed;">
+    <div class="side-panel-head">
+      <h3 style="font-size:15px;font-weight:700;">Notificaciones</h3>
+      <button class="modal-close" onclick="Panels.closeNotif()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="side-panel-body" id="notifList"></div>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ============================================================
+   INDICATRACK — PROTOTIPO VISUAL
+   Todo el estado vive en memoria (sin backend / sin BD)
+   ============================================================ */
+const DATA = {"areas": [{"id": "A1", "nombre": "Planeación", "codigo": "PLA", "responsable": "Laura Gómez", "color": "#2563EB"}, {"id": "A2", "nombre": "Financiera", "codigo": "FIN", "responsable": "Carlos Rendón", "color": "#0EA5A0"}, {"id": "A3", "nombre": "Tecnología", "codigo": "TEC", "responsable": "Daniela Ríos", "color": "#7C3AED"}, {"id": "A4", "nombre": "Comercial", "codigo": "COM", "responsable": "Andrés Palacio", "color": "#F59E0B"}, {"id": "A5", "nombre": "Talento Humano", "codigo": "TAH", "responsable": "Mónica Salazar", "color": "#EC4899"}, {"id": "A6", "nombre": "Jurídica", "codigo": "JUR", "responsable": "Felipe Ossa", "color": "#64748B"}, {"id": "A7", "nombre": "Administrativa", "codigo": "ADM", "responsable": "Sandra Zuluaga", "color": "#16A34A"}, {"id": "A8", "nombre": "Riesgo y Cumplimiento", "codigo": "RIC", "responsable": "Julián Cárdenas", "color": "#DC2626"}], "usuarios": [{"id": "U1", "nombre": "Laura Gómez", "correo": "laura.gomez@infi-caldas.gov.co", "area": "Planeación", "rol": "Administrador", "estado": "Activo"}, {"id": "U2", "nombre": "Carlos Rendón", "correo": "carlos.rendon@infi-caldas.gov.co", "area": "Financiera", "rol": "Líder de área", "estado": "Activo"}, {"id": "U3", "nombre": "Daniela Ríos", "correo": "daniela.rios@infi-caldas.gov.co", "area": "Tecnología", "rol": "Líder de área", "estado": "Activo"}, {"id": "U4", "nombre": "Andrés Palacio", "correo": "andres.palacio@infi-caldas.gov.co", "area": "Comercial", "rol": "Líder de área", "estado": "Activo"}, {"id": "U5", "nombre": "Mónica Salazar", "correo": "monica.salazar@infi-caldas.gov.co", "area": "Talento Humano", "rol": "Líder de área", "estado": "Activo"}, {"id": "U6", "nombre": "Felipe Ossa", "correo": "felipe.ossa@infi-caldas.gov.co", "area": "Jurídica", "rol": "Líder de área", "estado": "Activo"}, {"id": "U7", "nombre": "Sandra Zuluaga", "correo": "sandra.zuluaga@infi-caldas.gov.co", "area": "Administrativa", "rol": "Líder de área", "estado": "Activo"}, {"id": "U8", "nombre": "Julián Cárdenas", "correo": "julian.cardenas@infi-caldas.gov.co", "area": "Riesgo y Cumplimiento", "rol": "Líder de área", "estado": "Activo"}, {"id": "U9", "nombre": "Paula Escobar", "correo": "paula.escobar@infi-caldas.gov.co", "area": "Planeación", "rol": "Responsable del indicador", "estado": "Activo"}, {"id": "U10", "nombre": "Diego Marín", "correo": "diego.marin@infi-caldas.gov.co", "area": "Financiera", "rol": "Responsable del indicador", "estado": "Activo"}, {"id": "U11", "nombre": "Camila Vélez", "correo": "camila.velez@infi-caldas.gov.co", "area": "Tecnología", "rol": "Responsable del indicador", "estado": "Activo"}, {"id": "U12", "nombre": "Santiago Duque", "correo": "santiago.duque@infi-caldas.gov.co", "area": "Comercial", "rol": "Responsable del indicador", "estado": "Activo"}, {"id": "U13", "nombre": "Valentina Correa", "correo": "valentina.correa@infi-caldas.gov.co", "area": "Talento Humano", "rol": "Responsable del indicador", "estado": "Activo"}, {"id": "U14", "nombre": "Jorge Castaño", "correo": "jorge.castaño@infi-caldas.gov.co", "area": "Jurídica", "rol": "Usuario de consulta", "estado": "Activo"}, {"id": "U15", "nombre": "Natalia Arboleda", "correo": "natalia.arboleda@infi-caldas.gov.co", "area": "Administrativa", "rol": "Usuario de consulta", "estado": "Inactivo"}], "indicadores": [{"id": "IND1", "codigo": "FIN-001", "nombre": "Ejecución Presupuestal", "area": "Financiera", "proceso": "Presupuesto", "grupo": "Indicadores de talento humano", "responsable": "Carlos Rendón", "periodicidad": "Mensual", "meta": 75, "sentido": "Menor es mejor", "ultimo_resultado": 15, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 72}, {"periodo": "Febrero", "valor": 77}, {"periodo": "Marzo", "valor": 70}, {"periodo": "Abril", "valor": 62}, {"periodo": "Mayo", "valor": 56}, {"periodo": "Junio", "valor": 54}, {"periodo": "Julio", "valor": 53}], "linea_base": 60, "unidad": "%", "fuente": "ERP corporativo"}, {"id": "IND2", "codigo": "PLA-002", "nombre": "Cumplimiento del Plan de Acción", "area": "Planeación", "proceso": "Formulación estratégica", "grupo": "Indicadores estratégicos", "responsable": "Paula Escobar", "periodicidad": "Anual", "meta": 90, "sentido": "Menor es mejor", "ultimo_resultado": 37, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 85}, {"periodo": "Febrero", "valor": 87}, {"periodo": "Marzo", "valor": 87}, {"periodo": "Abril", "valor": 83}, {"periodo": "Mayo", "valor": 81}, {"periodo": "Junio", "valor": 83}, {"periodo": "Julio", "valor": 78}], "linea_base": 75, "unidad": "%", "fuente": "Reporte manual del área"}, {"id": "IND3", "codigo": "FIN-003", "nombre": "Índice de Cartera Vencida", "area": "Financiera", "proceso": "Gestión de cartera", "grupo": "Indicadores comerciales", "responsable": "Diego Marín", "periodicidad": "Trimestral", "meta": 80, "sentido": "Menor es mejor", "ultimo_resultado": 2, "estado": "Pendiente", "historico": [{"periodo": "Enero", "valor": 82}, {"periodo": "Febrero", "valor": 76}, {"periodo": "Marzo", "valor": 77}, {"periodo": "Abril", "valor": 80}, {"periodo": "Mayo", "valor": 78}, {"periodo": "Junio", "valor": 72}, {"periodo": "Julio", "valor": 65}], "linea_base": 65, "unidad": "valor absoluto", "fuente": "SIIF Nación"}, {"id": "IND4", "codigo": "COM-004", "nombre": "Colocación de Crédito de Fomento", "area": "Comercial", "proceso": "Colocación de crédito", "grupo": "Indicadores operativos", "responsable": "Andrés Palacio", "periodicidad": "Bimestral", "meta": 100, "sentido": "Menor es mejor", "ultimo_resultado": 29, "estado": "Pendiente", "historico": [{"periodo": "Enero", "valor": 83}, {"periodo": "Febrero", "valor": 86}, {"periodo": "Marzo", "valor": 84}, {"periodo": "Abril", "valor": 84}, {"periodo": "Mayo", "valor": 78}, {"periodo": "Junio", "valor": 75}, {"periodo": "Julio", "valor": 74}], "linea_base": 85, "unidad": "valor absoluto", "fuente": "Reporte manual del área"}, {"id": "IND5", "codigo": "TEC-005", "nombre": "Disponibilidad de Plataformas Tecnológicas", "area": "Tecnología", "proceso": "Desarrollo de soluciones", "grupo": "Indicadores estratégicos", "responsable": "Daniela Ríos", "periodicidad": "Trimestral", "meta": 75, "sentido": "Menor es mejor", "ultimo_resultado": 3, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 89}, {"periodo": "Febrero", "valor": 89}, {"periodo": "Marzo", "valor": 83}, {"periodo": "Abril", "valor": 81}, {"periodo": "Mayo", "valor": 83}, {"periodo": "Junio", "valor": 81}, {"periodo": "Julio", "valor": 88}], "linea_base": 60, "unidad": "tasa", "fuente": "Reporte manual del área"}, {"id": "IND6", "codigo": "TEC-006", "nombre": "Tiempo Promedio de Atención a Incidentes TI", "area": "Tecnología", "proceso": "Infraestructura TI", "grupo": "Indicadores comerciales", "responsable": "Daniela Ríos", "periodicidad": "Trimestral", "meta": 90, "sentido": "Menor es mejor", "ultimo_resultado": 37, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 90}, {"periodo": "Febrero", "valor": 89}, {"periodo": "Marzo", "valor": 85}, {"periodo": "Abril", "valor": 93}, {"periodo": "Mayo", "valor": 100}, {"periodo": "Junio", "valor": 94}, {"periodo": "Julio", "valor": 87}], "linea_base": 75, "unidad": "%", "fuente": "Sistema documental"}, {"id": "IND7", "codigo": "COM-007", "nombre": "Satisfacción del Cliente", "area": "Comercial", "proceso": "Mercadeo institucional", "grupo": "Indicadores tecnológicos", "responsable": "Santiago Duque", "periodicidad": "Bimestral", "meta": 80, "sentido": "Mayor es mejor", "ultimo_resultado": 84, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 91}, {"periodo": "Febrero", "valor": 83}, {"periodo": "Marzo", "valor": 78}, {"periodo": "Abril", "valor": 78}, {"periodo": "Mayo", "valor": 80}, {"periodo": "Junio", "valor": 75}, {"periodo": "Julio", "valor": 76}], "linea_base": 65, "unidad": "tasa", "fuente": "Sistema documental"}, {"id": "IND8", "codigo": "TAH-008", "nombre": "Rotación de Personal", "area": "Talento Humano", "proceso": "Bienestar laboral", "grupo": "Indicadores de talento humano", "responsable": "Valentina Correa", "periodicidad": "Mensual", "meta": 80, "sentido": "Mayor es mejor", "ultimo_resultado": 92, "estado": "En revisión", "historico": [{"periodo": "Enero", "valor": 92}, {"periodo": "Febrero", "valor": 90}, {"periodo": "Marzo", "valor": 86}, {"periodo": "Abril", "valor": 89}, {"periodo": "Mayo", "valor": 86}, {"periodo": "Junio", "valor": 94}, {"periodo": "Julio", "valor": 86}], "linea_base": 65, "unidad": "días", "fuente": "Reporte manual del área"}, {"id": "IND9", "codigo": "TAH-009", "nombre": "Cobertura de Capacitación", "area": "Talento Humano", "proceso": "Selección y vinculación", "grupo": "Indicadores comerciales", "responsable": "Valentina Correa", "periodicidad": "Mensual", "meta": 98, "sentido": "Menor es mejor", "ultimo_resultado": 15, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 71}, {"periodo": "Febrero", "valor": 78}, {"periodo": "Marzo", "valor": 72}, {"periodo": "Abril", "valor": 68}, {"periodo": "Mayo", "valor": 64}, {"periodo": "Junio", "valor": 71}, {"periodo": "Julio", "valor": 68}], "linea_base": 83, "unidad": "días", "fuente": "ERP corporativo"}, {"id": "IND10", "codigo": "JUR-010", "nombre": "Cumplimiento de Contratación Pública", "area": "Jurídica", "proceso": "Defensa judicial", "grupo": "Indicadores de talento humano", "responsable": "Felipe Ossa", "periodicidad": "Cuatrimestral", "meta": 80, "sentido": "Mayor es mejor", "ultimo_resultado": 79, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 98}, {"periodo": "Febrero", "valor": 100}, {"periodo": "Marzo", "valor": 100}, {"periodo": "Abril", "valor": 100}, {"periodo": "Mayo", "valor": 95}, {"periodo": "Junio", "valor": 94}, {"periodo": "Julio", "valor": 93}], "linea_base": 65, "unidad": "%", "fuente": "SIIF Nación"}, {"id": "IND11", "codigo": "JUR-011", "nombre": "Procesos Judiciales Ganados", "area": "Jurídica", "proceso": "Contratación", "grupo": "Indicadores de talento humano", "responsable": "Felipe Ossa", "periodicidad": "Semestral", "meta": 80, "sentido": "Mayor es mejor", "ultimo_resultado": 60, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 75}, {"periodo": "Febrero", "valor": 69}, {"periodo": "Marzo", "valor": 62}, {"periodo": "Abril", "valor": 64}, {"periodo": "Mayo", "valor": 58}, {"periodo": "Junio", "valor": 66}, {"periodo": "Julio", "valor": 65}], "linea_base": 65, "unidad": "días", "fuente": "Reporte manual del área"}, {"id": "IND12", "codigo": "ADM-012", "nombre": "Eficiencia en Gestión Documental", "area": "Administrativa", "proceso": "Gestión documental", "grupo": "Indicadores tecnológicos", "responsable": "Sandra Zuluaga", "periodicidad": "Semestral", "meta": 75, "sentido": "Menor es mejor", "ultimo_resultado": 15, "estado": "Vencido", "historico": [{"periodo": "Enero", "valor": 76}, {"periodo": "Febrero", "valor": 71}, {"periodo": "Marzo", "valor": 76}, {"periodo": "Abril", "valor": 79}, {"periodo": "Mayo", "valor": 84}, {"periodo": "Junio", "valor": 89}, {"periodo": "Julio", "valor": 95}], "linea_base": 60, "unidad": "%", "fuente": "Core bancario"}, {"id": "IND13", "codigo": "ADM-013", "nombre": "Ejecución del Plan de Compras", "area": "Administrativa", "proceso": "Gestión documental", "grupo": "Indicadores comerciales", "responsable": "Natalia Arboleda", "periodicidad": "Cuatrimestral", "meta": 98, "sentido": "Mayor es mejor", "ultimo_resultado": 75, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 85}, {"periodo": "Febrero", "valor": 90}, {"periodo": "Marzo", "valor": 87}, {"periodo": "Abril", "valor": 87}, {"periodo": "Mayo", "valor": 93}, {"periodo": "Junio", "valor": 92}, {"periodo": "Julio", "valor": 86}], "linea_base": 83, "unidad": "tasa", "fuente": "ERP corporativo"}, {"id": "IND14", "codigo": "RIC-014", "nombre": "Índice de Riesgo de Crédito", "area": "Riesgo y Cumplimiento", "proceso": "Gestión de riesgo de crédito", "grupo": "Indicadores tecnológicos", "responsable": "Julián Cárdenas", "periodicidad": "Mensual", "meta": 85, "sentido": "Mayor es mejor", "ultimo_resultado": 70, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 85}, {"periodo": "Febrero", "valor": 78}, {"periodo": "Marzo", "valor": 75}, {"periodo": "Abril", "valor": 79}, {"periodo": "Mayo", "valor": 71}, {"periodo": "Junio", "valor": 75}, {"periodo": "Julio", "valor": 75}], "linea_base": 70, "unidad": "tasa", "fuente": "SIIF Nación"}, {"id": "IND15", "codigo": "RIC-015", "nombre": "Reportes SARLAFT Oportunos", "area": "Riesgo y Cumplimiento", "proceso": "SARLAFT", "grupo": "Indicadores estratégicos", "responsable": "Julián Cárdenas", "periodicidad": "Anual", "meta": 90, "sentido": "Mayor es mejor", "ultimo_resultado": 78, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 86}, {"periodo": "Febrero", "valor": 88}, {"periodo": "Marzo", "valor": 81}, {"periodo": "Abril", "valor": 74}, {"periodo": "Mayo", "valor": 81}, {"periodo": "Junio", "valor": 89}, {"periodo": "Julio", "valor": 97}], "linea_base": 75, "unidad": "valor absoluto", "fuente": "Core bancario"}, {"id": "IND16", "codigo": "PLA-016", "nombre": "Avance de Proyectos Estratégicos", "area": "Planeación", "proceso": "Gestión de proyectos", "grupo": "Indicadores comerciales", "responsable": "Laura Gómez", "periodicidad": "Mensual", "meta": 85, "sentido": "Mayor es mejor", "ultimo_resultado": 75, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 75}, {"periodo": "Febrero", "valor": 69}, {"periodo": "Marzo", "valor": 74}, {"periodo": "Abril", "valor": 82}, {"periodo": "Mayo", "valor": 84}, {"periodo": "Junio", "valor": 84}, {"periodo": "Julio", "valor": 82}], "linea_base": 70, "unidad": "días", "fuente": "Sistema documental"}, {"id": "IND17", "codigo": "FIN-017", "nombre": "Liquidez Institucional", "area": "Financiera", "proceso": "Tesorería", "grupo": "Indicadores estratégicos", "responsable": "Carlos Rendón", "periodicidad": "Cuatrimestral", "meta": 75, "sentido": "Menor es mejor", "ultimo_resultado": 29, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 81}, {"periodo": "Febrero", "valor": 76}, {"periodo": "Marzo", "valor": 70}, {"periodo": "Abril", "valor": 68}, {"periodo": "Mayo", "valor": 76}, {"periodo": "Junio", "valor": 76}, {"periodo": "Julio", "valor": 72}], "linea_base": 60, "unidad": "días", "fuente": "Core bancario"}, {"id": "IND18", "codigo": "COM-018", "nombre": "Nuevos Clientes Vinculados", "area": "Comercial", "proceso": "Colocación de crédito", "grupo": "Indicadores comerciales", "responsable": "Santiago Duque", "periodicidad": "Trimestral", "meta": 90, "sentido": "Menor es mejor", "ultimo_resultado": 34, "estado": "Pendiente", "historico": [{"periodo": "Enero", "valor": 100}, {"periodo": "Febrero", "valor": 92}, {"periodo": "Marzo", "valor": 93}, {"periodo": "Abril", "valor": 88}, {"periodo": "Mayo", "valor": 84}, {"periodo": "Junio", "valor": 84}, {"periodo": "Julio", "valor": 79}], "linea_base": 75, "unidad": "%", "fuente": "ERP corporativo"}, {"id": "IND19", "codigo": "TEC-019", "nombre": "Disponibilidad de Datacenter", "area": "Tecnología", "proceso": "Infraestructura TI", "grupo": "Indicadores de talento humano", "responsable": "Camila Vélez", "periodicidad": "Trimestral", "meta": 80, "sentido": "Mayor es mejor", "ultimo_resultado": 81, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 91}, {"periodo": "Febrero", "valor": 98}, {"periodo": "Marzo", "valor": 98}, {"periodo": "Abril", "valor": 91}, {"periodo": "Mayo", "valor": 85}, {"periodo": "Junio", "valor": 90}, {"periodo": "Julio", "valor": 90}], "linea_base": 65, "unidad": "%", "fuente": "Core bancario"}, {"id": "IND20", "codigo": "TAH-020", "nombre": "Clima Organizacional", "area": "Talento Humano", "proceso": "Bienestar laboral", "grupo": "Indicadores comerciales", "responsable": "Valentina Correa", "periodicidad": "Bimestral", "meta": 90, "sentido": "Menor es mejor", "ultimo_resultado": 35, "estado": "Pendiente", "historico": [{"periodo": "Enero", "valor": 70}, {"periodo": "Febrero", "valor": 64}, {"periodo": "Marzo", "valor": 60}, {"periodo": "Abril", "valor": 53}, {"periodo": "Mayo", "valor": 56}, {"periodo": "Junio", "valor": 52}, {"periodo": "Julio", "valor": 57}], "linea_base": 75, "unidad": "valor absoluto", "fuente": "Core bancario"}, {"id": "IND21", "codigo": "ADM-021", "nombre": "Tiempo de Respuesta a PQRS", "area": "Administrativa", "proceso": "Servicios generales", "grupo": "Indicadores operativos", "responsable": "Sandra Zuluaga", "periodicidad": "Trimestral", "meta": 95, "sentido": "Mayor es mejor", "ultimo_resultado": 75, "estado": "Pendiente", "historico": [{"periodo": "Enero", "valor": 97}, {"periodo": "Febrero", "valor": 93}, {"periodo": "Marzo", "valor": 92}, {"periodo": "Abril", "valor": 89}, {"periodo": "Mayo", "valor": 86}, {"periodo": "Junio", "valor": 91}, {"periodo": "Julio", "valor": 83}], "linea_base": 80, "unidad": "valor absoluto", "fuente": "SIIF Nación"}, {"id": "IND22", "codigo": "RIC-022", "nombre": "Cumplimiento Normativo SARLAFT", "area": "Riesgo y Cumplimiento", "proceso": "SARLAFT", "grupo": "Indicadores estratégicos", "responsable": "Julián Cárdenas", "periodicidad": "Anual", "meta": 95, "sentido": "Mayor es mejor", "ultimo_resultado": 66, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 89}, {"periodo": "Febrero", "valor": 87}, {"periodo": "Marzo", "valor": 93}, {"periodo": "Abril", "valor": 96}, {"periodo": "Mayo", "valor": 97}, {"periodo": "Junio", "valor": 96}, {"periodo": "Julio", "valor": 95}], "linea_base": 80, "unidad": "%", "fuente": "Sistema documental"}, {"id": "IND23", "codigo": "RIC-023", "nombre": "Ejecución de Auditorías Internas", "area": "Riesgo y Cumplimiento", "proceso": "SARLAFT", "grupo": "Indicadores comerciales", "responsable": "Julián Cárdenas", "periodicidad": "Trimestral", "meta": 98, "sentido": "Mayor es mejor", "ultimo_resultado": 77, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 89}, {"periodo": "Febrero", "valor": 81}, {"periodo": "Marzo", "valor": 76}, {"periodo": "Abril", "valor": 76}, {"periodo": "Mayo", "valor": 73}, {"periodo": "Junio", "valor": 73}, {"periodo": "Julio", "valor": 66}], "linea_base": 83, "unidad": "%", "fuente": "ERP corporativo"}, {"id": "IND24", "codigo": "JUR-024", "nombre": "Contratos Legalizados a Tiempo", "area": "Jurídica", "proceso": "Cobro jurídico", "grupo": "Indicadores financieros", "responsable": "Jorge Castaño", "periodicidad": "Trimestral", "meta": 100, "sentido": "Mayor es mejor", "ultimo_resultado": 84, "estado": "En revisión", "historico": [{"periodo": "Enero", "valor": 76}, {"periodo": "Febrero", "valor": 81}, {"periodo": "Marzo", "valor": 73}, {"periodo": "Abril", "valor": 81}, {"periodo": "Mayo", "valor": 79}, {"periodo": "Junio", "valor": 82}, {"periodo": "Julio", "valor": 87}], "linea_base": 85, "unidad": "%", "fuente": "SIIF Nación"}, {"id": "IND25", "codigo": "FIN-025", "nombre": "Margen Financiero", "area": "Financiera", "proceso": "Presupuesto", "grupo": "Indicadores tecnológicos", "responsable": "Carlos Rendón", "periodicidad": "Trimestral", "meta": 75, "sentido": "Menor es mejor", "ultimo_resultado": 32, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 89}, {"periodo": "Febrero", "valor": 90}, {"periodo": "Marzo", "valor": 86}, {"periodo": "Abril", "valor": 84}, {"periodo": "Mayo", "valor": 89}, {"periodo": "Junio", "valor": 93}, {"periodo": "Julio", "valor": 90}], "linea_base": 60, "unidad": "días", "fuente": "Reporte manual del área"}, {"id": "IND26", "codigo": "TEC-026", "nombre": "Proyectos TI Entregados a Tiempo", "area": "Tecnología", "proceso": "Seguridad de la información", "grupo": "Indicadores comerciales", "responsable": "Camila Vélez", "periodicidad": "Mensual", "meta": 95, "sentido": "Mayor es mejor", "ultimo_resultado": 87, "estado": "Vencido", "historico": [{"periodo": "Enero", "valor": 97}, {"periodo": "Febrero", "valor": 100}, {"periodo": "Marzo", "valor": 100}, {"periodo": "Abril", "valor": 100}, {"periodo": "Mayo", "valor": 98}, {"periodo": "Junio", "valor": 100}, {"periodo": "Julio", "valor": 100}], "linea_base": 80, "unidad": "valor absoluto", "fuente": "Core bancario"}, {"id": "IND27", "codigo": "COM-027", "nombre": "Cobertura Geográfica de Servicios", "area": "Comercial", "proceso": "Servicio al cliente", "grupo": "Indicadores financieros", "responsable": "Santiago Duque", "periodicidad": "Semestral", "meta": 85, "sentido": "Mayor es mejor", "ultimo_resultado": 79, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 71}, {"periodo": "Febrero", "valor": 64}, {"periodo": "Marzo", "valor": 63}, {"periodo": "Abril", "valor": 70}, {"periodo": "Mayo", "valor": 64}, {"periodo": "Junio", "valor": 70}, {"periodo": "Julio", "valor": 75}], "linea_base": 70, "unidad": "valor absoluto", "fuente": "Reporte manual del área"}, {"id": "IND28", "codigo": "TAH-028", "nombre": "Índice de Ausentismo Laboral", "area": "Talento Humano", "proceso": "Bienestar laboral", "grupo": "Indicadores financieros", "responsable": "Mónica Salazar", "periodicidad": "Cuatrimestral", "meta": 90, "sentido": "Mayor es mejor", "ultimo_resultado": 66, "estado": "Vencido", "historico": [{"periodo": "Enero", "valor": 88}, {"periodo": "Febrero", "valor": 94}, {"periodo": "Marzo", "valor": 87}, {"periodo": "Abril", "valor": 86}, {"periodo": "Mayo", "valor": 81}, {"periodo": "Junio", "valor": 87}, {"periodo": "Julio", "valor": 83}], "linea_base": 75, "unidad": "tasa", "fuente": "ERP corporativo"}, {"id": "IND29", "codigo": "ADM-029", "nombre": "Actualización de Manuales de Proceso", "area": "Administrativa", "proceso": "Compras", "grupo": "Indicadores comerciales", "responsable": "Natalia Arboleda", "periodicidad": "Semestral", "meta": 98, "sentido": "Menor es mejor", "ultimo_resultado": 39, "estado": "Vencido", "historico": [{"periodo": "Enero", "valor": 94}, {"periodo": "Febrero", "valor": 91}, {"periodo": "Marzo", "valor": 98}, {"periodo": "Abril", "valor": 100}, {"periodo": "Mayo", "valor": 100}, {"periodo": "Junio", "valor": 99}, {"periodo": "Julio", "valor": 99}], "linea_base": 83, "unidad": "tasa", "fuente": "Sistema documental"}, {"id": "IND30", "codigo": "PLA-030", "nombre": "Cumplimiento de Metas Estratégicas", "area": "Planeación", "proceso": "Seguimiento a planes de acción", "grupo": "Indicadores operativos", "responsable": "Laura Gómez", "periodicidad": "Cuatrimestral", "meta": 75, "sentido": "Menor es mejor", "ultimo_resultado": 15, "estado": "Reportado", "historico": [{"periodo": "Enero", "valor": 86}, {"periodo": "Febrero", "valor": 82}, {"periodo": "Marzo", "valor": 78}, {"periodo": "Abril", "valor": 77}, {"periodo": "Mayo", "valor": 81}, {"periodo": "Junio", "valor": 77}, {"periodo": "Julio", "valor": 75}], "linea_base": 60, "unidad": "%", "fuente": "Reporte manual del área"}], "periodicidades": [{"nombre": "Mensual", "periodos_ano": 12}, {"nombre": "Bimestral", "periodos_ano": 6}, {"nombre": "Trimestral", "periodos_ano": 4}, {"nombre": "Cuatrimestral", "periodos_ano": 3}, {"nombre": "Semestral", "periodos_ano": 2}, {"nombre": "Anual", "periodos_ano": 1}], "objetivos": [{"nombre": "Fortalecer la sostenibilidad financiera", "area": "Financiera"}, {"nombre": "Impulsar la transformación digital institucional", "area": "Tecnología"}, {"nombre": "Ampliar la colocación de crédito de fomento", "area": "Comercial"}, {"nombre": "Consolidar una cultura de riesgo y cumplimiento", "area": "Riesgo y Cumplimiento"}, {"nombre": "Fortalecer el talento humano institucional", "area": "Talento Humano"}], "grupos": ["Indicadores estratégicos", "Indicadores financieros", "Indicadores operativos", "Indicadores tecnológicos", "Indicadores comerciales", "Indicadores de talento humano"]};
+const EXTRA = {"usuario_actual": {"nombre": "Laura Gómez", "cargo": "Líder de Planeación", "area": "Planeación", "rol": "Líder de área", "iniciales": "LG"}, "roles": [{"nombre": "Administrador", "descripcion": "Control total del sistema", "permisos": ["Crear", "Modificar", "Consultar", "Registrar", "Aprobar", "Administrar"]}, {"nombre": "Administrador de indicadores", "descripcion": "Gestiona el catálogo y fichas técnicas de indicadores", "permisos": ["Crear", "Modificar", "Consultar", "Aprobar"]}, {"nombre": "Responsable del indicador", "descripcion": "Registra resultados de los indicadores asignados", "permisos": ["Consultar", "Registrar"]}, {"nombre": "Líder de área", "descripcion": "Supervisa el cumplimiento de su área", "permisos": ["Consultar", "Registrar", "Aprobar"]}, {"nombre": "Usuario de consulta", "descripcion": "Solo lectura sobre indicadores y reportes", "permisos": ["Consultar"]}], "vigencias": [{"anio": 2026, "estado": "Abierto", "periodos": [{"nombre": "Enero", "estado": "Cerrado"}, {"nombre": "Febrero", "estado": "Cerrado"}, {"nombre": "Marzo", "estado": "Cerrado"}, {"nombre": "Abril", "estado": "Cerrado"}, {"nombre": "Mayo", "estado": "Cerrado"}, {"nombre": "Junio", "estado": "Cerrado"}, {"nombre": "Julio", "estado": "Abierto"}, {"nombre": "Primer trimestre", "estado": "Cerrado"}, {"nombre": "Segundo trimestre", "estado": "Cerrado"}, {"nombre": "Primer semestre", "estado": "Cerrado"}]}, {"anio": 2025, "estado": "Cerrado", "periodos": [{"nombre": "Todos los períodos", "estado": "Cerrado"}]}], "powerbi_dashboards": [{"nombre": "Dashboard Gerencial", "descripcion": "Visión ejecutiva del cumplimiento institucional consolidado", "area": "Todas las áreas", "estado": "Publicado"}, {"nombre": "Dashboard Financiero", "descripcion": "Ejecución presupuestal, cartera y liquidez", "area": "Financiera", "estado": "Publicado"}, {"nombre": "Dashboard Comercial", "descripcion": "Colocación de crédito y satisfacción del cliente", "area": "Comercial", "estado": "Publicado"}, {"nombre": "Dashboard de Tecnología", "descripcion": "Disponibilidad de plataformas y proyectos TI", "area": "Tecnología", "estado": "En construcción"}, {"nombre": "Dashboard por Área", "descripcion": "Detalle de indicadores filtrable por cada área", "area": "Todas las áreas", "estado": "Publicado"}, {"nombre": "Dashboard de Cumplimiento", "descripcion": "Semaforización general de todos los indicadores", "area": "Todas las áreas", "estado": "Publicado"}, {"nombre": "Dashboard Histórico", "descripcion": "Series de tiempo y tendencias multianuales", "area": "Todas las áreas", "estado": "En construcción"}], "auditoria": [{"fecha": "29/07/2026 08:14", "usuario": "Carlos Rendón", "accion": "Registro de resultado", "indicador": "Ejecución Presupuestal", "periodo": "Julio 2026", "anterior": "—", "nuevo": "53%"}, {"fecha": "28/07/2026 16:40", "usuario": "Laura Gómez", "accion": "Actualización de meta", "indicador": "Cumplimiento del Plan de Acción", "periodo": "Vigencia 2026", "anterior": "90%", "nuevo": "92%"}, {"fecha": "28/07/2026 11:02", "usuario": "Daniela Ríos", "accion": "Modificación de ficha técnica", "indicador": "Disponibilidad de Plataformas Tecnológicas", "periodo": "—", "anterior": "Fórmula v1", "nuevo": "Fórmula v2"}, {"fecha": "27/07/2026 09:55", "usuario": "Andrés Palacio", "accion": "Apertura de período", "indicador": "—", "periodo": "Julio 2026", "anterior": "Cerrado", "nuevo": "Abierto"}, {"fecha": "25/07/2026 14:20", "usuario": "Julián Cárdenas", "accion": "Cambio de responsable", "indicador": "Índice de Riesgo de Crédito", "periodo": "—", "anterior": "Felipe Ossa", "nuevo": "Julián Cárdenas"}, {"fecha": "24/07/2026 10:11", "usuario": "Mónica Salazar", "accion": "Registro de resultado", "indicador": "Rotación de Personal", "periodo": "Junio 2026", "anterior": "—", "nuevo": "6.2%"}, {"fecha": "22/07/2026 17:30", "usuario": "Administrador", "accion": "Creación de usuario", "indicador": "—", "periodo": "—", "anterior": "—", "nuevo": "Natalia Arboleda"}], "notificaciones": [{"texto": "El indicador Cumplimiento del Plan de Acción vence en 3 días.", "tipo": "alerta", "tiempo": "hace 2 horas"}, {"texto": "Tienes 4 indicadores pendientes de reporte.", "tipo": "pendiente", "tiempo": "hace 5 horas"}, {"texto": "El indicador Ejecución Presupuestal fue registrado correctamente.", "tipo": "ok", "tiempo": "hace 1 día"}, {"texto": "El período julio 2026 se encuentra abierto.", "tipo": "info", "tiempo": "hace 2 días"}]};
+
+const AREAS = DATA.areas;
+const USUARIOS = DATA.usuarios;
+const INDICADORES = DATA.indicadores;
+const PERIODICIDADES = DATA.periodicidades;
+const OBJETIVOS = DATA.objetivos;
+const GRUPOS = DATA.grupos;
+
+// -------- helpers de color / semáforo --------
+function semColor(ind, valor){
+  valor = (valor===undefined) ? ind.ultimo_resultado : valor;
+  const meta = ind.meta;
+  let pct;
+  if(ind.sentido === "Mayor es mejor"){ pct = (valor/meta)*100; }
+  else { pct = valor<=meta ? 100 : Math.max(0, 100 - (valor-meta)); }
+  if(pct >= 90) return "green";
+  if(pct >= 75) return "amber";
+  return "red";
+}
+function semLabel(c){ return c==="green"?"Verde":c==="amber"?"Amarillo":"Rojo"; }
+function estadoBadgeClass(estado){
+  const map = {
+    "Activo":"blue","Inactivo":"slate","Pendiente":"amber","Reportado":"green",
+    "Vencido":"red","En revisión":"blue","Abierto":"green","Cerrado":"slate","Bloqueado":"red",
+    "Publicado":"green","En construcción":"amber"
+  };
+  return map[estado] || "slate";
+}
+function svgSemaforo(color){
+  return `<span class="semaforo"><span class="luz ${color}"></span></span>`;
+}
+function badge(text, cls){ return `<span class="badge ${cls}">${text}</span>`; }
+function initials(name){
+  return name.split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+}
+function fmtPct(n){ return Math.round(n) + "%"; }
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function areaColor(nombre){
+  const a = AREAS.find(x=>x.nombre===nombre);
+  return a ? a.color : "#2F6FED";
+}
+
+// -------- TOAST --------
+const Toast = {
+  show(type, msg){
+    const icons = {
+      success:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3L16 9.5"/></svg>',
+      error:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+      info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>'
+    };
+    const el = document.createElement("div");
+    el.className = "toast " + type;
+    el.innerHTML = (icons[type]||icons.info) + "<span>" + msg + "</span>";
+    document.getElementById("toast-stack").appendChild(el);
+    setTimeout(()=>{ el.style.transition="opacity .3s"; el.style.opacity="0"; setTimeout(()=>el.remove(),300); }, 3200);
+  }
+};
+
+// -------- PANELS (notificaciones / user menu) --------
+const Panels = {
+  toggleNotif(){
+    const ov = document.getElementById("notifOverlay");
+    const p = document.getElementById("notifPanel");
+    const opening = !ov.classList.contains("open");
+    ov.classList.toggle("open");
+    if(opening){ p.classList.add("open"); Panels.renderNotif(); }
+    else { p.classList.remove("open"); }
+  },
+  closeNotif(){
+    document.getElementById("notifOverlay").classList.remove("open");
+    document.getElementById("notifPanel").classList.remove("open");
+  },
+  renderNotif(){
+    const iconMap = {
+      alerta:['#B45309','#FFF3DE','<path d="M12 9v4m0 4h.01M10.3 3.9L2.5 17a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>'],
+      pendiente:['#2F6FED','#EAF1FF','<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>'],
+      ok:['#158249','#E7F8EF','<path d="M8.5 12.5l2.3 2.3L16 9.5"/><circle cx="12" cy="12" r="9"/>'],
+      info:['#7C5CFC','#F1EDFF','<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>']
+    };
+    const html = EXTRA.notificaciones.map(n=>{
+      const [c,bg,path] = iconMap[n.tipo]||iconMap.info;
+      return `<div class="notif-item">
+        <div class="notif-ico" style="background:${bg};color:${c};"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${path}</svg></div>
+        <div><div class="notif-text">${n.texto}</div><div class="notif-time">${n.tiempo}</div></div>
+      </div>`;
+    }).join("");
+    document.getElementById("notifList").innerHTML = html;
+  },
+  toggleUserMenu(e){
+    e.stopPropagation();
+    document.getElementById("userMenu").classList.toggle("open");
+  },
+  closeUserMenu(){ document.getElementById("userMenu").classList.remove("open"); }
+};
+document.addEventListener("click", (e)=>{
+  const menu = document.getElementById("userMenu");
+  if(menu && !e.target.closest(".dropdown")) menu.classList.remove("open");
+});
+
+// -------- NAV --------
+const BREADCRUMBS = {
+  "indicadores":"Indicadores &rsaquo; Indicadores",
+  "fichas":"Indicadores &rsaquo; Fichas técnicas",
+  "mis-indicadores":"Indicadores &rsaquo; Mis indicadores",
+  "registro":"Indicadores &rsaquo; Registro de resultados",
+  "cargue":"Seguimiento &rsaquo; Estado de cargue",
+  "alertas":"Seguimiento &rsaquo; Alertas",
+  "areas":"Organización &rsaquo; Áreas",
+  "procesos":"Organización &rsaquo; Procesos",
+  "grupos":"Organización &rsaquo; Grupos de indicadores",
+  "objetivos":"Organización &rsaquo; Objetivos",
+  "usuarios":"Administración &rsaquo; Usuarios",
+  "roles":"Administración &rsaquo; Roles",
+  "permisos":"Administración &rsaquo; Permisos",
+  "powerbi":"Análisis de Resultados&ndash;Power BI",
+  "perfil":"Mi perfil"
+};
+
+const Nav = {
+  current:"indicadores",
+  go(view){
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    const target = document.getElementById("view-"+view);
+    if(target) target.classList.add("active");
+    Nav.current = view;
+    document.querySelectorAll("[data-nav]").forEach(el=>el.classList.remove("active"));
+    document.querySelectorAll('[data-nav="'+view+'"]').forEach(el=>el.classList.add("active"));
+    // abrir el grupo padre si aplica
+    const parentGroup = document.querySelector('[data-nav="'+view+'"]')?.closest(".nav-group");
+    if(parentGroup) parentGroup.classList.add("open");
+    document.getElementById("breadcrumb").innerHTML = "<b>" + (BREADCRUMBS[view]||view) + "</b>";
+    document.getElementById("content").scrollTop = 0;
+    window.scrollTo({top:0,behavior:"instant"});
+    if(window.innerWidth<=760) document.getElementById("sidebar").classList.remove("open");
+    Router.render(view);
+  },
+  toggleGroup(name){
+    document.querySelector('[data-group="'+name+'"]').classList.toggle("open");
+  }
+};
+
+const Router = {
+  render(view){
+    switch(view){
+      case "indicadores": Indicadores.render(); break;
+      case "fichas": Fichas.renderList(); break;
+      case "mis-indicadores": Mis.render(); break;
+      case "registro": Registro.render(); break;
+      case "cargue": Cargue.render(); break;
+      case "alertas": Alertas.render(); break;
+      case "areas": Areas.render(); break;
+      case "procesos": Procesos.render(); break;
+      case "grupos": GruposView.render(); break;
+      case "objetivos": ObjetivosView.render(); break;
+      case "usuarios": UsuariosView.render(); break;
+      case "roles": RolesView.render(); break;
+      case "permisos": PermisosView.render(); break;
+      case "powerbi": PowerBiView.render(); break;
+      case "perfil": PerfilView.render(); break;
+    }
+  }
+};
+
+const App = {};
+/* ============================================================ INDICADORES */
+const Indicadores = {
+  filtersReady:false,
+  initFilters(){
+    if(this.filtersReady) return;
+    const areaSel = document.getElementById("indFilterArea");
+    AREAS.forEach(a=> areaSel.insertAdjacentHTML("beforeend", `<option value="${a.nombre}">${a.nombre}</option>`));
+    const procesos = [...new Set(INDICADORES.map(i=>i.proceso))].sort();
+    const procSel = document.getElementById("indFilterProceso");
+    procesos.forEach(p=> procSel.insertAdjacentHTML("beforeend", `<option value="${p}">${p}</option>`));
+    const responsables = [...new Set(INDICADORES.map(i=>i.responsable))].sort();
+    const respSel = document.getElementById("indFilterResponsable");
+    responsables.forEach(r=> respSel.insertAdjacentHTML("beforeend", `<option value="${r}">${r}</option>`));
+    const periodSel = document.getElementById("indFilterPeriodicidad");
+    PERIODICIDADES.forEach(p=> periodSel.insertAdjacentHTML("beforeend", `<option value="${p.nombre}">${p.nombre}</option>`));
+    this.filtersReady = true;
+  },
+  clearFilters(){
+    document.getElementById("indSearch").value = "";
+    ["indFilterArea","indFilterProceso","indFilterResponsable","indFilterPeriodicidad","indFilterEstado"].forEach(id=>document.getElementById(id).value="");
+    this.render();
+  },
+  render(){
+    this.initFilters();
+    const q = (document.getElementById("indSearch").value || "").toLowerCase();
+    const fArea = document.getElementById("indFilterArea").value;
+    const fProc = document.getElementById("indFilterProceso").value;
+    const fResp = document.getElementById("indFilterResponsable").value;
+    const fPer = document.getElementById("indFilterPeriodicidad").value;
+    const fEst = document.getElementById("indFilterEstado").value;
+
+    let list = INDICADORES.filter(i=>{
+      if(q && !(i.nombre.toLowerCase().includes(q) || i.codigo.toLowerCase().includes(q))) return false;
+      if(fArea && i.area!==fArea) return false;
+      if(fProc && i.proceso!==fProc) return false;
+      if(fResp && i.responsable!==fResp) return false;
+      if(fPer && i.periodicidad!==fPer) return false;
+      if(fEst && i.estado!==fEst) return false;
+      return true;
+    });
+
+    document.getElementById("indResultCount").textContent = list.length + " de " + INDICADORES.length + " indicadores";
+
+    document.getElementById("indTableBody").innerHTML = list.length ? list.map(i=>`
+      <tr>
+        <td><span class="code">${i.codigo}</span></td>
+        <td class="strong">${i.nombre}</td>
+        <td>${i.area}</td>
+        <td>${i.proceso}</td>
+        <td>${i.responsable}</td>
+        <td>${i.periodicidad}</td>
+        <td class="mono">${i.meta}${i.unidad==="%"?"%":""}</td>
+        <td>${svgSemaforo(semColor(i))} <span class="mono">${i.ultimo_resultado}${i.unidad==="%"?"%":""}</span></td>
+        <td>${badge(i.estado, estadoBadgeClass(i.estado))}</td>
+        <td style="text-align:right;white-space:nowrap;">
+          <button class="btn-icon" title="Ver ficha técnica" onclick="Fichas.open('${i.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></button>
+          <button class="btn-icon" title="Ver histórico" onclick="Fichas.open('${i.id}');setTimeout(()=>Modals.switchTab('historico'),20)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V10M11 19V5M18 19V13"/></svg></button>
+          <button class="btn-icon" title="Registrar resultado" onclick="Registro.abrirDesde('${i.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></button>
+        </td>
+      </tr>`).join("") : `<tr><td colspan="10"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><p>No se encontraron indicadores con los filtros seleccionados</p></div></td></tr>`;
+  }
+};
+/* ============================================================ FICHAS TÉCNICAS */
+const Fichas = {
+  renderList(){
+    const q = (document.getElementById("fichaSearch")?.value || "").toLowerCase();
+    const list = INDICADORES.filter(i=> !q || i.nombre.toLowerCase().includes(q) || i.codigo.toLowerCase().includes(q));
+    document.getElementById("fichaListBody").innerHTML = list.map(i=>`
+      <tr>
+        <td><span class="code">${i.codigo}</span></td>
+        <td class="strong">${i.nombre}</td>
+        <td>${i.area}</td>
+        <td>${i.grupo}</td>
+        <td>${badge(i.estado, estadoBadgeClass(i.estado))}</td>
+        <td style="text-align:right;"><button class="btn btn-outline btn-sm" onclick="Fichas.open('${i.id}')">Abrir ficha</button></td>
+      </tr>`).join("");
+  },
+  open(id){
+    const ind = INDICADORES.find(i=>i.id===id);
+    if(!ind) return;
+    Modals.openFicha(ind);
+  }
+};
+
+/* ============================================================ MODALES: Ficha técnica / Área */
+const Modals = {
+  openFicha(ind){
+    const isNew = !ind;
+    const i = ind || {
+      codigo:"", nombre:"", area:AREAS[0].nombre, proceso:"", grupo:GRUPOS[0], responsable:USUARIOS[0].nombre,
+      periodicidad:"Mensual", meta:90, sentido:"Mayor es mejor", unidad:"%", fuente:"", linea_base:0,
+      ultimo_resultado:0, estado:"Activo", historico:[]
+    };
+    const areaOpts = AREAS.map(a=>`<option ${a.nombre===i.area?"selected":""}>${a.nombre}</option>`).join("");
+    const grupoOpts = GRUPOS.map(g=>`<option ${g===i.grupo?"selected":""}>${g}</option>`).join("");
+    const periodOpts = PERIODICIDADES.map(p=>`<option ${p.nombre===i.periodicidad?"selected":""}>${p.nombre}</option>`).join("");
+    const respOpts = USUARIOS.map(u=>`<option ${u.nombre===i.responsable?"selected":""}>${u.nombre}</option>`).join("");
+
+    const html = `
+    <div class="modal wide">
+      <div class="modal-head">
+        <div><h3>${isNew ? "Nuevo indicador — Ficha técnica" : ind.nombre}</h3>
+        <div class="sub">${isNew ? "Diligencia la ficha técnica completa del nuevo indicador" : `<span class="code">${ind.codigo}</span> &middot; ${ind.area}`}</div></div>
+        <button class="modal-close" onclick="Modals.close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="tabs">
+        <div class="tab-btn active" data-tab="general" onclick="Modals.switchTab('general')">Información general</div>
+        <div class="tab-btn" data-tab="medicion" onclick="Modals.switchTab('medicion')">Medición</div>
+        <div class="tab-btn" data-tab="meta" onclick="Modals.switchTab('meta')">Meta y cumplimiento</div>
+        <div class="tab-btn" data-tab="semaforo" onclick="Modals.switchTab('semaforo')">Semaforización</div>
+        <div class="tab-btn" data-tab="responsables" onclick="Modals.switchTab('responsables')">Responsables</div>
+        ${!isNew ? '<div class="tab-btn" data-tab="historico" onclick="Modals.switchTab(\'historico\')">Histórico</div>' : ""}
+      </div>
+      <div class="modal-body" style="padding:0;">
+        <div class="tab-panel active" data-panel="general">
+          <div class="form-grid">
+            <div class="field"><label>Código del indicador</label><input id="fCodigo" value="${i.codigo || 'Se generará automáticamente'}" ${isNew?"disabled":""}></div>
+            <div class="field"><label>Nombre <span class="req">*</span></label><input id="fNombre" value="${escapeHtml(i.nombre)}"></div>
+            <div class="field full"><label>Objetivo</label><textarea id="fObjetivo">${isNew?"":"Medir el desempeño del proceso frente a la meta institucional establecida para la vigencia."}</textarea></div>
+            <div class="field full"><label>Descripción</label><textarea id="fDescripcion">${isNew?"":"Indicador de seguimiento periódico utilizado para evaluar el cumplimiento de las metas del área responsable."}</textarea></div>
+            <div class="field"><label>Área responsable</label><select id="fArea">${areaOpts}</select></div>
+            <div class="field"><label>Proceso</label><input id="fProceso" value="${escapeHtml(i.proceso||"")}"></div>
+            <div class="field"><label>Grupo</label><select id="fGrupo">${grupoOpts}</select></div>
+            <div class="field"><label>Categoría</label><select><option>Estratégico</option><option>Táctico</option><option>Operativo</option></select></div>
+            <div class="field full"><label>Objetivo estratégico relacionado</label><select>${OBJETIVOS.map(o=>`<option>${o.nombre}</option>`).join("")}</select></div>
+            <div class="field"><label>Estado</label><select id="fEstado"><option ${i.estado==="Activo"?"selected":""}>Activo</option><option ${i.estado==="Inactivo"?"selected":""}>Inactivo</option><option ${i.estado==="En revisión"?"selected":""}>En revisión</option></select></div>
+            <div class="field"><label>Fecha de inicio</label><input type="date" value="2026-01-01"></div>
+          </div>
+        </div>
+        <div class="tab-panel" data-panel="medicion">
+          <div class="form-grid">
+            <div class="field"><label>Tipo de indicador</label><select><option>Eficiencia</option><option>Eficacia</option><option>Efectividad</option><option>Calidad</option></select></div>
+            <div class="field"><label>Unidad de medida</label><select id="fUnidad"><option ${i.unidad==="%"?"selected":""}>%</option><option ${i.unidad==="valor absoluto"?"selected":""}>valor absoluto</option><option ${i.unidad==="días"?"selected":""}>días</option><option ${i.unidad==="tasa"?"selected":""}>tasa</option></select></div>
+            <div class="field full"><label>Fórmula</label><div class="field-static mono">Resultado = (Numerador / Denominador) &times; 100</div></div>
+            <div class="field"><label>Numerador</label><input placeholder="Ej. N.º de actividades ejecutadas"></div>
+            <div class="field"><label>Denominador</label><input placeholder="Ej. N.º de actividades programadas"></div>
+            <div class="field"><label>Periodicidad</label><select id="fPeriodicidad">${periodOpts}</select></div>
+            <div class="field"><label>Fuente de información</label><input id="fFuente" value="${escapeHtml(i.fuente||"")}"></div>
+          </div>
+        </div>
+        <div class="tab-panel" data-panel="meta">
+          <div class="form-grid">
+            <div class="field"><label>Meta</label><input type="number" id="fMeta" value="${i.meta}"></div>
+            <div class="field"><label>Línea base</label><input type="number" value="${i.linea_base||0}"></div>
+            <div class="field"><label>Sentido del indicador</label>
+              <select id="fSentido" onchange="Modals.updateSemaforoPreview()">
+                <option ${i.sentido==="Mayor es mejor"?"selected":""}>Mayor es mejor</option>
+                <option ${i.sentido==="Menor es mejor"?"selected":""}>Menor es mejor</option>
+                <option>Valor dentro de rango</option>
+              </select>
+            </div>
+            <div class="field"><label>Último resultado registrado</label><div class="field-static mono">${i.ultimo_resultado}${i.unidad==="%"?"%":""}</div></div>
+            <div class="field full"><label>Observaciones</label><textarea>${isNew?"":"Sin observaciones registradas para el período actual."}</textarea></div>
+          </div>
+        </div>
+        <div class="tab-panel" data-panel="semaforo">
+          <div class="helper-note" style="margin-bottom:16px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
+            <span>Define las reglas propias de semaforización de este indicador. Si no se configuran, se aplican los parámetros generales del sistema.</span>
+          </div>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label>${svgSemaforo("green")} Verde &mdash; cumplimiento esperado desde</label>
+              <input type="number" id="fSemVerde" value="90" oninput="Modals.updateSemaforoPreview()">
+            </div>
+            <div class="field">
+              <label>${svgSemaforo("amber")} Amarillo &mdash; nivel de alerta desde</label>
+              <input type="number" id="fSemAmarillo" value="75" oninput="Modals.updateSemaforoPreview()">
+            </div>
+            <div class="field">
+              <label>${svgSemaforo("red")} Rojo &mdash; incumplimiento por debajo de</label>
+              <input type="number" id="fSemRojo" value="75" disabled>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="field full" style="margin-bottom:10px;"><label>Simular resultado de ejemplo</label>
+            <input type="number" id="fSemEjemplo" value="${i.ultimo_resultado}" oninput="Modals.updateSemaforoPreview()">
+          </div>
+          <div class="card" style="background:var(--bg);border-style:dashed;">
+            <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12.8px;color:var(--ink-600);">Con el resultado simulado, el indicador se clasificaría como:</span>
+              <span id="fSemResultado"></span>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" data-panel="responsables">
+          <div class="form-grid">
+            <div class="field"><label>Responsable</label><select id="fResponsable">${respOpts}</select></div>
+            <div class="field"><label>Cargo del responsable</label><input value="${isNew?"":"Profesional especializado"}"></div>
+            <div class="field full"><label>Líder que aprueba</label><select>${USUARIOS.filter(u=>u.rol.includes("Líder")||u.rol==="Administrador").map(u=>`<option>${u.nombre}</option>`).join("")}</select></div>
+          </div>
+        </div>
+        ${!isNew ? `<div class="tab-panel" data-panel="historico">
+          <div class="table-wrap"><table><thead><tr><th>Período</th><th>Resultado</th></tr></thead>
+          <tbody>${(ind.historico||[]).map(h=>`<tr><td>${h.periodo}</td><td class="mono">${h.valor}${ind.unidad==="%"?"%":""}</td></tr>`).join("")}</tbody></table></div>
+        </div>` : ""}
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="Modals.close()">Cancelar</button>
+        <button class="btn btn-outline" onclick="Toast.show('info','Ficha guardada como borrador')">Guardar borrador</button>
+        <button class="btn btn-primary" onclick="Modals.saveFicha(${isNew ? "true" : "false"})">${isNew?"Crear indicador":"Guardar cambios"}</button>
+      </div>
+    </div>`;
+    Modals.mount(html);
+    Modals.updateSemaforoPreview();
+  },
+  updateSemaforoPreview(){
+    const v = parseFloat(document.getElementById("fSemEjemplo")?.value || 0);
+    const verde = parseFloat(document.getElementById("fSemVerde")?.value || 90);
+    const amarillo = parseFloat(document.getElementById("fSemAmarillo")?.value || 75);
+    const sentido = document.getElementById("fSentido")?.value || "Mayor es mejor";
+    let color;
+    if(sentido === "Menor es mejor"){
+      color = v <= (100-verde) ? "green" : (v <= (100-amarillo) ? "amber" : "red");
+    } else {
+      color = v >= verde ? "green" : (v >= amarillo ? "amber" : "red");
+    }
+    const box = document.getElementById("fSemResultado");
+    if(box) box.innerHTML = svgSemaforo(color) + " " + badge(semLabel(color), color);
+  },
+  saveFicha(isNew){
+    Toast.show("success", isNew ? "Indicador creado correctamente" : "Ficha técnica actualizada correctamente");
+    Modals.close();
+  },
+  openArea(area){
+    const isNew = !area;
+    const a = area || {nombre:"", codigo:"", responsable:USUARIOS[0].nombre};
+    const html = `
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>${isNew?"Nueva área":"Editar área"}</h3><div class="sub">Administración de áreas organizacionales</div></div>
+        <button class="modal-close" onclick="Modals.close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field full"><label>Nombre <span class="req">*</span></label><input value="${escapeHtml(a.nombre)}"></div>
+          <div class="field"><label>Código</label><input value="${escapeHtml(a.codigo)}"></div>
+          <div class="field"><label>Responsable</label><select>${USUARIOS.map(u=>`<option ${u.nombre===a.responsable?"selected":""}>${u.nombre}</option>`).join("")}</select></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="Modals.close()">Cancelar</button>
+        <button class="btn btn-primary" onclick="Toast.show('success','Área guardada correctamente');Modals.close()">Guardar</button>
+      </div>
+    </div>`;
+    Modals.mount(html);
+  },
+  openPowerBiProximamente(nombre){
+    const html = `
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-body" style="text-align:center;padding:32px 26px 26px;">
+        <div class="pbi-icon" style="margin:0 auto 16px;width:52px;height:52px;border-radius:14px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:26px;height:26px;"><path d="M4 19V10M11 19V5M18 19V13"/></svg>
+        </div>
+        <h3 style="font-size:16px;margin-bottom:8px;">Próximamente</h3>
+        <p style="font-size:13px;color:var(--ink-600);">El reporte <b>${nombre}</b> estará disponible próximamente en Power BI.</p>
+      </div>
+      <div class="modal-foot" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="Modals.close()">Entendido</button>
+      </div>
+    </div>`;
+    Modals.mount(html);
+  },
+  switchTab(name){
+    const root = document.getElementById("modalRoot");
+    root.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===name));
+    root.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active", p.dataset.panel===name));
+  },
+  mount(html){
+    const root = document.getElementById("modalRoot");
+    root.innerHTML = `<div class="modal-overlay open" onclick="if(event.target===this)Modals.close()">${html}</div>`;
+  },
+  close(){ document.getElementById("modalRoot").innerHTML = ""; }
+};
+/* ============================================================ MIS INDICADORES */
+const Mis = {
+  misIds(){
+    // Indicadores donde Laura Gómez es responsable, + 4 adicionales simulados de su área para variedad
+    const propios = INDICADORES.filter(i=>i.responsable==="Laura Gómez");
+    const extra = INDICADORES.filter(i=>i.area==="Planeación" && i.responsable!=="Laura Gómez").slice(0,3);
+    return [...propios, ...extra];
+  },
+  render(){
+    const mine = this.misIds();
+    const pend = mine.filter(i=>i.estado==="Pendiente").length;
+    const venc = mine.filter(i=>i.estado==="Vencido").length;
+    const rep = mine.filter(i=>i.estado==="Reportado").length;
+    document.getElementById("misKpis").innerHTML = [
+      {l:"Asignados", v:mine.length, c:"var(--accent)", bg:"#EAF1FF"},
+      {l:"Pendientes", v:pend, c:"var(--amber)", bg:"var(--amber-bg)"},
+      {l:"Vencidos", v:venc, c:"var(--red)", bg:"var(--red-bg)"},
+      {l:"Reportados", v:rep, c:"var(--green)", bg:"var(--green-bg)"},
+    ].map(k=>`<div class="kpi-card" style="--kpi-c:${k.c};--kpi-bg:${k.bg};"><div class="kpi-top"><span class="kpi-label">${k.l}</span></div><div class="kpi-value">${k.v}</div></div>`).join("");
+
+    document.getElementById("misIndicadoresBody").innerHTML = mine.map((i,idx)=>{
+      const estadoUi = i.estado==="Pendiente" && idx%3===0 ? "Próximo a vencer" : i.estado;
+      const cls = estadoUi==="Próximo a vencer" ? "amber" : estadoBadgeClass(estadoUi);
+      return `<tr>
+        <td class="strong">${i.nombre}<div style="font-size:11px;color:var(--ink-400);"><span class="code">${i.codigo}</span></div></td>
+        <td>${i.area}</td>
+        <td>${i.periodicidad}</td>
+        <td>Julio 2026</td>
+        <td>05/08/2026</td>
+        <td>${badge(estadoUi, cls)}</td>
+        <td class="mono">${i.ultimo_resultado}${i.unidad==="%"?"%":""}</td>
+        <td style="text-align:right;">
+          ${i.estado==="Reportado"
+            ? `<button class="btn btn-ghost btn-sm" onclick="Fichas.open('${i.id}');setTimeout(()=>Modals.switchTab('historico'),20)">Ver histórico</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="Registro.abrirDesde('${i.id}')">Registrar resultado</button>`}
+        </td>
+      </tr>`;
+    }).join("");
+  }
+};
+
+/* ============================================================ REGISTRO DE RESULTADOS */
+const Registro = {
+  archivoCargado:false,
+  render(){
+    const sel = document.getElementById("regSelectIndicador");
+    if(sel.options.length<=1){
+      INDICADORES.forEach(i=> sel.insertAdjacentHTML("beforeend", `<option value="${i.id}">${i.codigo} &mdash; ${i.nombre}</option>`));
+    }
+    document.getElementById("regFormCard").hidden = true;
+    document.getElementById("regInfoBox").innerHTML = "";
+  },
+  abrirDesde(id){
+    Nav.go("registro");
+    setTimeout(()=>{
+      document.getElementById("regSelectIndicador").value = id;
+      Registro.onSelectIndicador();
+    }, 30);
+  },
+  onSelectIndicador(){
+    const id = document.getElementById("regSelectIndicador").value;
+    const box = document.getElementById("regInfoBox");
+    const card = document.getElementById("regFormCard");
+    if(!id){ box.innerHTML=""; card.hidden = true; return; }
+    const i = INDICADORES.find(x=>x.id===id);
+    box.innerHTML = `
+      <div class="card" style="background:var(--bg);border-style:dashed;">
+        <div class="card-body" style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;">
+          <div><div style="font-size:11px;color:var(--ink-400);">Código</div><div class="mono strong">${i.codigo}</div></div>
+          <div><div style="font-size:11px;color:var(--ink-400);">Meta</div><div class="mono strong">${i.meta}${i.unidad==="%"?"%":""}</div></div>
+          <div><div style="font-size:11px;color:var(--ink-400);">Periodicidad</div><div class="strong">${i.periodicidad}</div></div>
+          <div><div style="font-size:11px;color:var(--ink-400);">Fecha límite</div><div class="strong">05/08/2026</div></div>
+          <div><div style="font-size:11px;color:var(--ink-400);">Resultado anterior</div><div class="mono strong">${i.ultimo_resultado}${i.unidad==="%"?"%":""}</div></div>
+        </div>
+      </div>`;
+    document.getElementById("regFormSub").textContent = i.codigo + " — " + i.nombre;
+    card.hidden = false;
+    document.getElementById("regNumerador").value = "";
+    document.getElementById("regDenominador").value = "";
+    document.getElementById("regResultado").textContent = "—";
+    document.getElementById("regSemaforo").innerHTML = "";
+    document.getElementById("regObservaciones").value = "";
+    document.getElementById("regJustificacion").value = "";
+    document.getElementById("regFileChip").innerHTML = "";
+    Registro.archivoCargado = false;
+  },
+  calcular(){
+    const num = parseFloat(document.getElementById("regNumerador").value);
+    const den = parseFloat(document.getElementById("regDenominador").value);
+    const id = document.getElementById("regSelectIndicador").value;
+    const i = INDICADORES.find(x=>x.id===id);
+    if(isNaN(num) || isNaN(den) || den===0){
+      document.getElementById("regResultado").textContent = "—";
+      document.getElementById("regSemaforo").innerHTML = "";
+      return;
+    }
+    const resultado = (num/den*100);
+    document.getElementById("regResultado").textContent = resultado.toFixed(1) + "%";
+    const color = semColor(i, resultado);
+    document.getElementById("regSemaforo").innerHTML = svgSemaforo(color) + " " + badge(semLabel(color), color) + ` <span style="font-size:11.5px;color:var(--ink-400);margin-left:6px;">frente a meta ${i.meta}%</span>`;
+  },
+  simularArchivo(){
+    Registro.archivoCargado = true;
+    document.getElementById("regFileChip").innerHTML = `<div class="file-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 13h6m-6 4h6M9 9h1M5 21h14a2 2 0 002-2V7l-5-5H5a2 2 0 00-2 2v15a2 2 0 002 2z"/></svg>Soporte_evidencia_julio2026.pdf</div>`;
+    Toast.show("success","Archivo de soporte seleccionado");
+  },
+  cancelar(){
+    document.getElementById("regFormCard").hidden = true;
+    document.getElementById("regSelectIndicador").value = "";
+    document.getElementById("regInfoBox").innerHTML = "";
+  },
+  guardarBorrador(){ Toast.show("info","Borrador guardado. Podrás continuar el registro más tarde."); },
+  enviar(){
+    const num = document.getElementById("regNumerador").value;
+    const den = document.getElementById("regDenominador").value;
+    if(!num || !den){ Toast.show("error","Debes registrar numerador y denominador antes de enviar"); return; }
+    Toast.show("success","Resultado enviado correctamente");
+    Registro.cancelar();
+    Registro.render();
+  }
+};
+/* ============================================================ ESTADO DE CARGUE */
+const Cargue = {
+  render(){
+    document.getElementById("cargueTableBody").innerHTML = AREAS.map(a=>{
+      const inds = INDICADORES.filter(i=>i.area===a.nombre);
+      const total = inds.length;
+      const reportados = inds.filter(i=>i.estado==="Reportado").length;
+      const pendientes = inds.filter(i=>i.estado==="Pendiente"||i.estado==="En revisión").length;
+      const vencidos = inds.filter(i=>i.estado==="Vencido").length;
+      const pct = total ? Math.round(reportados/total*100) : 0;
+      const estado = pct>=95 ? "Al día" : pct>=80 ? "En progreso" : "Rezagado";
+      const cls = pct>=95 ? "green" : pct>=80 ? "amber" : "red";
+      return `<tr>
+        <td class="strong">${a.nombre}</td>
+        <td class="mono">${total}</td>
+        <td class="mono">${reportados}</td>
+        <td class="mono">${pendientes}</td>
+        <td class="mono">${vencidos}</td>
+        <td><div class="bar-row" style="padding:0;"><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${a.color};"></div></div><span class="bar-val">${pct}%</span></div></td>
+        <td>${badge(estado, cls)}</td>
+      </tr>`;
+    }).join("");
+  }
+};
+
+/* ============================================================ ALERTAS */
+const Alertas = {
+  render(){
+    const rows = [];
+    const pendientes = INDICADORES.filter(i=>i.estado==="Pendiente").slice(0,4);
+    pendientes.forEach(i=> rows.push({tipo:"Preventiva &mdash; 3 días", ind:i, canal:"Teams", fecha:"28/07/2026", estado:"Enviada"}));
+    const hoy = INDICADORES.filter(i=>i.estado==="En revisión").slice(0,3);
+    hoy.forEach(i=> rows.push({tipo:"Vencimiento hoy", ind:i, canal:"Correo", fecha:"29/07/2026", estado:"Enviada"}));
+    const venc = INDICADORES.filter(i=>i.estado==="Vencido");
+    venc.forEach(i=> rows.push({tipo:"Indicador vencido", ind:i, canal:"Teams + Correo", fecha:"25/07/2026", estado:"Enviada"}));
+
+    const teamsIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8M8 8h8M8 16h5"/></svg>';
+    const mailIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+
+    document.getElementById("alertasTableBody").innerHTML = rows.map(r=>{
+      const tipoColor = r.tipo.includes("vencido") ? "red" : r.tipo.includes("hoy") ? "blue" : "amber";
+      return `<tr>
+        <td>${badge(r.tipo, tipoColor)}</td>
+        <td class="strong">${r.ind.nombre}</td>
+        <td>${r.ind.responsable}</td>
+        <td style="display:flex;align-items:center;gap:6px;">${r.canal.includes("Teams")?teamsIco:""} ${r.canal.includes("Correo")?mailIco:""} <span style="font-size:12px;">${r.canal}</span></td>
+        <td>${r.fecha}</td>
+        <td>${badge(r.estado,"slate")}</td>
+      </tr>`;
+    }).join("");
+  }
+};
+/* ============================================================ ÁREAS */
+const Areas = {
+  verIndicadores(nombre){
+    Nav.go("indicadores");
+    setTimeout(()=>{
+      Indicadores.initFilters();
+      document.getElementById("indFilterArea").value = nombre;
+      Indicadores.render();
+    }, 20);
+  },
+  render(){
+    document.getElementById("areasTableBody").innerHTML = AREAS.map(a=>{
+      const count = INDICADORES.filter(i=>i.area===a.nombre).length;
+      return `<tr>
+        <td class="strong" style="display:flex;align-items:center;gap:8px;"><span style="width:9px;height:9px;border-radius:3px;background:${a.color};display:inline-block;"></span>${a.nombre}</td>
+        <td><span class="code">${a.codigo}</span></td>
+        <td>${a.responsable}</td>
+        <td class="mono">${count}</td>
+        <td>${badge("Activa","green")}</td>
+        <td style="text-align:right;">
+          <button class="btn-icon" title="Editar" onclick='Modals.openArea(${JSON.stringify(a)})'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="btn-icon" title="Ver indicadores" onclick="Areas.verIndicadores('${a.nombre}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+        </td>
+      </tr>`;
+    }).join("");
+  }
+};
+
+/* ============================================================ PROCESOS */
+const Procesos = {
+  render(){
+    const procesos = [...new Set(INDICADORES.map(i=>i.proceso+"|||"+i.area))].map(s=>{
+      const [nombre,area] = s.split("|||"); return {nombre,area};
+    });
+    document.getElementById("procesosTableBody").innerHTML = procesos.map(p=>{
+      const count = INDICADORES.filter(i=>i.proceso===p.nombre).length;
+      return `<tr>
+        <td class="strong">${p.nombre}</td>
+        <td>${p.area}</td>
+        <td class="mono">${count}</td>
+        <td>${badge("Activo","green")}</td>
+        <td style="text-align:right;"><button class="btn-icon" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button></td>
+      </tr>`;
+    }).join("");
+  }
+};
+
+/* ============================================================ GRUPOS */
+const GruposView = {
+  render(){
+    document.getElementById("gruposGrid").innerHTML = GRUPOS.map(g=>{
+      const inds = INDICADORES.filter(i=>i.grupo===g);
+      const verdes = inds.filter(i=>semColor(i)==="green").length;
+      const pct = inds.length ? Math.round(verdes/inds.length*100) : 0;
+      return `<div class="card">
+        <div class="card-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <b style="font-size:13.5px;">${g}</b>
+            <span class="badge blue">${inds.length} indicadores</span>
+          </div>
+          <div class="progress-mini" style="margin-bottom:8px;"><div style="width:${pct}%;background:${pct>=90?'var(--green)':pct>=75?'var(--amber)':'var(--red)'};"></div></div>
+          <span style="font-size:11.5px;color:var(--ink-400);">${pct}% en cumplimiento</span>
+        </div>
+      </div>`;
+    }).join("");
+  }
+};
+
+/* ============================================================ OBJETIVOS */
+const ObjetivosView = {
+  render(){
+    document.getElementById("objetivosTableBody").innerHTML = OBJETIVOS.map(o=>{
+      const inds = INDICADORES.filter(i=>i.area===o.area);
+      const verdes = inds.filter(i=>semColor(i)==="green").length;
+      const pct = inds.length ? Math.round(verdes/inds.length*100) : Math.floor(70+Math.random()*25);
+      return `<tr>
+        <td class="strong">${o.nombre}</td>
+        <td>${o.area}</td>
+        <td class="mono">${inds.length}</td>
+        <td><div class="bar-row" style="padding:0;"><div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div><span class="bar-val">${pct}%</span></div></td>
+      </tr>`;
+    }).join("");
+  }
+};
+/* ============================================================ USUARIOS */
+const UsuariosView = {
+  render(){
+    document.getElementById("usuariosTableBody").innerHTML = USUARIOS.map(u=>{
+      const count = INDICADORES.filter(i=>i.responsable===u.nombre).length;
+      return `<tr>
+        <td class="strong" style="display:flex;align-items:center;gap:9px;">
+          <span class="avatar" style="width:26px;height:26px;font-size:10px;">${initials(u.nombre)}</span>${u.nombre}
+        </td>
+        <td>${u.correo}</td>
+        <td>${u.area}</td>
+        <td>${u.rol}</td>
+        <td class="mono">${count}</td>
+        <td>${badge(u.estado, u.estado==="Activo"?"green":"slate")}</td>
+        <td style="text-align:right;white-space:nowrap;">
+          <button class="btn-icon" title="Asignar indicadores" onclick="UsuariosView.abrirAsignar('${u.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+          <button class="btn-icon" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        </td>
+      </tr>`;
+    }).join("");
+  },
+  abrirAsignar(id){
+    const u = USUARIOS.find(x=>x.id===id);
+    const asignados = new Set(INDICADORES.filter(i=>i.responsable===u.nombre).map(i=>i.id));
+    const html = `
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Asignar indicadores</h3><div class="sub">${u.nombre} &middot; ${u.area}</div></div>
+        <button class="modal-close" onclick="Modals.close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body" style="max-height:420px;">
+        ${INDICADORES.map(i=>`
+          <label class="checkbox-row">
+            <input type="checkbox" ${asignados.has(i.id)?"checked":""}>
+            <span>${i.nombre} <span style="color:var(--ink-400);">&middot; ${i.area}</span></span>
+          </label>`).join("")}
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="Modals.close()">Cancelar</button>
+        <button class="btn btn-primary" onclick="Toast.show('success','Indicadores asignados correctamente');Modals.close()">Guardar asignación</button>
+      </div>
+    </div>`;
+    Modals.mount(html);
+  }
+};
+
+/* ============================================================ ROLES */
+const RolesView = {
+  render(){
+    document.getElementById("rolesGrid").innerHTML = EXTRA.roles.map(r=>{
+      const count = USUARIOS.filter(u=>u.rol===r.nombre).length;
+      return `<div class="card"><div class="card-body">
+        <b style="font-size:13.5px;">${r.nombre}</b>
+        <p style="font-size:12.2px;color:var(--ink-600);margin:6px 0 10px;">${r.descripcion}</p>
+        <div class="tag-list">${r.permisos.map(p=>badge(p,"blue")).join("")}</div>
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:11.5px;color:var(--ink-400);">${count} usuario(s) con este rol</span>
+          <button class="btn btn-ghost btn-sm" onclick="Nav.go('permisos')">Ver permisos &rsaquo;</button>
+        </div>
+      </div></div>`;
+    }).join("");
+  }
+};
+
+/* ============================================================ PERMISOS (independiente de Roles) */
+const MODULOS_SISTEMA = ["Indicadores","Seguimiento","Organización","Administración","Power BI"];
+const ACCESO_MODULO_ROL = {
+  "Administrador":                [true,  true,  true,  true,  true ],
+  "Administrador de indicadores": [true,  true,  true,  false, true ],
+  "Responsable del indicador":    [true,  false, false, false, false],
+  "Líder de área":                [true,  true,  true,  false, true ],
+  "Usuario de consulta":          [true,  true,  true,  false, true ],
+};
+const PermisosView = {
+  render(){
+    const allPerms = ["Crear","Modificar","Consultar","Registrar","Aprobar","Administrar"];
+    document.getElementById("permisosAccionBody").innerHTML = EXTRA.roles.map(r=>`
+      <tr><td class="strong">${r.nombre}</td>
+      ${allPerms.map(p=> `<td>${r.permisos.includes(p) ? '<span style="color:var(--green);font-weight:700;">&#10003;</span>' : '<span style="color:var(--ink-400);">&mdash;</span>'}</td>`).join("")}
+      </tr>`).join("");
+
+    document.getElementById("permisosModuloHead").innerHTML = "<th>Rol</th>" + MODULOS_SISTEMA.map(m=>`<th>${m}</th>`).join("");
+    document.getElementById("permisosModuloBody").innerHTML = EXTRA.roles.map(r=>{
+      const acceso = ACCESO_MODULO_ROL[r.nombre] || MODULOS_SISTEMA.map(()=>false);
+      return `<tr><td class="strong">${r.nombre}</td>
+      ${acceso.map(ok=> `<td>${ok ? '<span style="color:var(--green);font-weight:700;">&#10003;</span>' : '<span style="color:var(--ink-400);">&mdash;</span>'}</td>`).join("")}
+      </tr>`;
+    }).join("");
+  }
+};
+/* ============================================================ ANÁLISIS DE RESULTADOS - POWER BI */
+const PowerBiView = {
+  render(){
+    const dashboards = EXTRA.powerbi_dashboards;
+    const generales = dashboards.filter(d=>d.area==="Todas las áreas");
+    const porArea = AREAS.map(a=>({area:a, items: dashboards.filter(d=>d.area===a.nombre)})).filter(g=>g.items.length);
+
+    const cardHtml = (d) => `
+      <div class="pbi-card">
+        <div class="pbi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V10M11 19V5M18 19V13"/></svg></div>
+        <b style="font-size:14px;">${d.nombre}</b>
+        <p style="font-size:12.3px;color:var(--ink-600);flex:1;">${d.descripcion}</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:11.5px;color:var(--ink-400);">${d.area}</span>
+          ${badge(d.estado, d.estado==="Publicado"?"green":"amber")}
+        </div>
+        <button class="btn btn-outline btn-sm" style="justify-content:center;" onclick="Modals.openPowerBiProximamente('${escapeHtml(d.nombre)}')">Abrir Power BI</button>
+      </div>`;
+
+    let html = "";
+    if(generales.length){
+      html += `<div style="margin-bottom:8px;"><b style="font-size:13px;color:var(--ink-700);">Corporativo &mdash; Todas las áreas</b></div>
+        <div class="pbi-grid" style="margin-bottom:24px;">${generales.map(cardHtml).join("")}</div>`;
+    }
+    porArea.forEach(g=>{
+      html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="width:9px;height:9px;border-radius:3px;background:${g.area.color};display:inline-block;"></span>
+          <b style="font-size:13px;color:var(--ink-700);">${g.area.nombre}</b>
+        </div>
+        <div class="pbi-grid" style="margin-bottom:24px;">${g.items.map(cardHtml).join("")}</div>`;
+    });
+    document.getElementById("pbiGroups").innerHTML = html;
+  }
+};
+
+/* ============================================================ PERFIL */
+const PerfilView = {
+  render(){
+    const mine = Mis.misIds();
+    const verdes = mine.filter(i=>semColor(i)==="green").length;
+    document.getElementById("perfilResumen").innerHTML = `
+      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:0;">
+        <div class="kpi-card" style="--kpi-c:var(--accent);--kpi-bg:#EAF1FF;"><div class="kpi-top"><span class="kpi-label">Asignados</span></div><div class="kpi-value">${mine.length}</div></div>
+        <div class="kpi-card" style="--kpi-c:var(--green);--kpi-bg:var(--green-bg);"><div class="kpi-top"><span class="kpi-label">En cumplimiento</span></div><div class="kpi-value">${verdes}</div></div>
+      </div>
+      <div class="divider"></div>
+      <button class="btn btn-primary btn-sm" onclick="Nav.go('mis-indicadores')">Ver mis indicadores</button>`;
+  }
+};
+
+/* ============================================================ ARRANQUE */
+document.addEventListener("DOMContentLoaded", ()=>{
+  Nav.go("indicadores");
+});
+
+</script>
+</body>
+</html>
